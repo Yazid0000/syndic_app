@@ -1,0 +1,20 @@
+# Instructions globales pour le projet (Anti-AI Slop)
+
+## 1. Philosophie du code et propreté
+- **Zéro redondance :** Ne duplique pas du code. Crée des composants réutilisables ou des fonctions utilitaires dès que c'est pertinent.
+- **Pas de code mort :** N'ajoute pas de fonctions, de variables ou d'importations inutilisées « au cas où ».
+- **Pas de commentaires évidents :** Évite les commentaires évidents. Commente uniquement la logique complexe.
+- **Typage et rigueur :** Écris du code propre et structuré.
+
+## 2. Design et UI/UX (Anti-Template IA)
+- **Évite les clichés d'IA :** Pas de designs systématiquement basés sur des dégradés violet/bleu fluo omniprésents ou des ombres excessives.
+- **Sobriété et modernité :** Privilégie un design épuré, professionnel et cohérent (utilisation de Tailwind CSS via CDN).
+- **Responsive design :** Chaque page doit être pensée pour mobile et desktop.
+
+## 3. Architecture et Bonnes Pratiques (PHP/SQL)
+- **Sécurité SQL (Obligatoire) :** Utilise systématiquement **PDO avec des requêtes préparées** pour toutes les interactions avec la base de données (interdit de concaténer des variables directement dans les requêtes).
+- **Architecture propre :** Sépare la configuration (`config/database.php`), les composants visuels (`includes/`) et les pages fonctionnelles.
+- **Gestion des erreurs :** Prévois des messages clairs en cas d'erreur (connexion, formulaires).
+
+## 4. Règle d'or de communication
+- Si tu n'es pas sûr d'une spécification, **pose-moi la question** au lieu de deviner.
