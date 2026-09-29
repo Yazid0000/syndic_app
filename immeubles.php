@@ -33,6 +33,8 @@ try {
 } catch (PDOException $e) {
     $dbConnected = false;
     $dbError = $e->getMessage();
+    $dbContexte = 'les immeubles';
+    error_log('[immeubles.php] ' . $e->getMessage());
 }
 
 require_once __DIR__ . '/includes/header.php';
@@ -40,26 +42,9 @@ require_once __DIR__ . '/includes/header.php';
 
 <div class="max-w-7xl mx-auto space-y-8">
     <!-- Message flash -->
-    <?php if ($flashSuccess): ?>
-        <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 flex items-start justify-between gap-3 shadow-sm">
-            <div class="flex items-center gap-2.5">
-                <svg class="w-5 h-5 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-                <span><?= $flashSuccess ?></span>
-            </div>
-            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-800 text-xs font-semibold transition-all duration-150 ease-out active:scale-95">
-                Fermer
-            </button>
-        </div>
-    <?php endif; ?>
+    <?php require_once __DIR__ . '/includes/flash.php'; ?>
 
-    <?php if (!$dbConnected): ?>
-        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800 text-sm">
-            <p class="font-semibold">Information base de données :</p>
-            <p class="mt-1 text-amber-700">Impossible de charger les immeubles. Vérifiez votre configuration MySQL.</p>
-        </div>
-    <?php endif; ?>
+    <?php require_once __DIR__ . '/includes/erreur-bdd.php'; ?>
 
     <!-- En-tête de section -->
     <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
@@ -69,7 +54,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
         <div class="flex flex-wrap items-center gap-3">
             <p class="text-xs text-slate-500">Total : <span class="text-sm font-semibold tabular-nums text-slate-900"><?= count($immeubles) ?></span> immeuble(s)</p>
-            <a href="ajouter-immeuble.php" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold text-white bg-sky-600 shadow-sm transition duration-150 ease-out hover:bg-sky-700 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500">
+            <a href="ajouter-immeuble.php" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold text-white bg-sky-600 shadow-sm transition duration-150 ease-out hover:bg-sky-700 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-sky-500">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                 </svg>
@@ -78,7 +63,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     </div>
 
-    <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden transition duration-200 ease-out hover:border-slate-200/80 hover:-translate-y-0.5 hover:shadow-md">
+    <div class="bg-white rounded-lg border border-slate-100 shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
                 <h3 class="font-semibold text-slate-900">Parc des copropriétés</h3>
@@ -91,29 +76,24 @@ require_once __DIR__ . '/includes/header.php';
                 <thead class="bg-slate-50 text-slate-500 text-xs font-semibold uppercase tracking-wider border-b border-slate-200">
                     <tr>
                         <th class="py-3 px-6 border-l-2 border-transparent">Immeuble</th>
-                        <th class="py-3 px-6">Adresse</th>
-                        <th class="py-3 px-4 text-center">Étages</th>
+                        <th class="py-3 px-6 hidden sm:table-cell">Adresse</th>
+                        <th class="py-3 px-4 text-center hidden md:table-cell">Étages</th>
                         <th class="py-3 px-4 text-center">Lots</th>
                         <th class="py-3 px-6 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-slate-700">
                     <?php if (empty($immeubles)): ?>
-                        <tr>
-                            <td colspan="5" class="py-12 text-center text-slate-400">
-                                <div class="max-w-xs mx-auto">
-                                    <svg class="w-10 h-10 mx-auto text-slate-300 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                                    </svg>
-                                    <p class="text-sm font-medium text-slate-600">Aucun immeuble enregistré</p>
-                                    <p class="text-xs text-slate-400 mt-1">Utilisez le bouton « Nouvel immeuble » pour ajouter une première résidence.</p>
-                                    <a href="ajouter-immeuble.php" class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-sky-600 transition duration-150 ease-out hover:text-sky-700 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40">
-                                        Ajouter un immeuble
-                                        <span aria-hidden="true">&rarr;</span>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
+                        <?php
+                        $etatVideTitre = 'Aucun immeuble enregistré';
+                        $etatVideDetail = 'Utilisez le bouton « Nouvel immeuble » pour ajouter une première résidence.';
+                        $etatVideLien = 'ajouter-immeuble.php';
+                        $etatVideLienTexte = 'Ajouter un immeuble';
+                        $etatVideIcone = 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4';
+                        $etatVideDansTable = true;
+                        $etatVideColspan = 5;
+                        require __DIR__ . '/includes/etat-vide.php';
+                        ?>
                     <?php else: ?>
                         <?php foreach ($immeubles as $imm): ?>
                             <tr class="group hover:bg-slate-50/80 transition-colors duration-150">
@@ -133,7 +113,7 @@ require_once __DIR__ . '/includes/header.php';
                                 </td>
 
                                 <!-- Adresse -->
-                                <td class="py-3.5 px-6 text-slate-600 text-xs">
+                                <td class="py-3.5 px-6 text-slate-600 text-xs hidden sm:table-cell">
                                     <div><?= htmlspecialchars($imm['adresse']) ?></div>
                                     <div class="text-slate-400 mt-0.5">
                                         <?= htmlspecialchars(trim(($imm['code_postal'] ?? '') . ' ' . ($imm['ville'] ?? ''))) ?>
@@ -141,8 +121,8 @@ require_once __DIR__ . '/includes/header.php';
                                 </td>
 
                                 <!-- Nombre d'étages -->
-                                <td class="py-3.5 px-4 text-center whitespace-nowrap tabular-nums">
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200">
+                                <td class="py-3.5 px-4 text-center whitespace-nowrap tabular-nums hidden md:table-cell">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200">
                                         <?= (int)$imm['nombre_etages'] ?> étage<?= (int)$imm['nombre_etages'] > 1 ? 's' : '' ?>
                                     </span>
                                 </td>
@@ -156,7 +136,7 @@ require_once __DIR__ . '/includes/header.php';
 
                                 <!-- Actions -->
                                 <td class="py-3.5 px-6 text-right whitespace-nowrap">
-                                    <a href="lots.php?immeuble_id=<?= (int)$imm['id'] ?>" class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 hover:text-sky-800 transition-all duration-150 ease-out">
+                                    <a href="lots.php?immeuble_id=<?= (int)$imm['id'] ?>" class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 hover:text-sky-800 transition-colors duration-150 ease-out">
                                         <span>Voir lots</span>
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
