@@ -1,0 +1,16 @@
+# Les fins de ligne sont fixees par Git, elles ne dependent plus de la
+# configuration de chaque poste. core.autocrlf=true etait pose en global sur ce
+# poste : chaque fichier déclenchait un avertissement "LF sera remplacé par
+# CRLF" a chaque ecriture, et deux postes differed sur les memes fichiers.
+# L'index et la copie de travail sont normalises en LF ; eol=lf garantit que la
+# copie de travail suive l'index, sur ce poste comme ailleurs.
+* text=auto eol=lf
+
+# Fichiers forces en binaire : aucune conversion de fin de ligne, jamais.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.pdf  binary
+*.zip  binary
