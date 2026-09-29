@@ -162,13 +162,13 @@ require_once __DIR__ . '/includes/header.php';
     <div class="flex items-center justify-between">
         <div>
             <div class="flex items-center gap-2 text-sm text-slate-500 mb-1">
-                <a href="paiements.php" class="hover:text-slate-800 transition-all duration-150 ease-out">Paiements & Encaissements</a>
+                <a href="paiements.php" class="hover:text-slate-800 transition-colors duration-150 ease-out">Paiements & Encaissements</a>
                 <span>/</span>
                 <span class="text-slate-800 font-medium">Nouveau</span>
             </div>
             <h2 class="text-2xl font-bold tracking-tight text-slate-900">Enregistrer un paiement</h2>
         </div>
-        <a href="<?= $backUrl ?>" class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 shadow-sm hover:shadow-md active:scale-[0.97] transition-all duration-150 ease-out">
+        <a href="<?= $backUrl ?>" class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 shadow-sm hover:shadow-md active:scale-[0.97] transition duration-150 ease-out">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
@@ -177,7 +177,7 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <?php if (isset($errors['general'])): ?>
-        <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 flex items-start gap-3">
+        <div class="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 flex items-start gap-3">
             <svg class="w-5 h-5 text-rose-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
             </svg>
@@ -186,7 +186,7 @@ require_once __DIR__ . '/includes/header.php';
     <?php endif; ?>
 
     <!-- Formulaire -->
-    <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden transition duration-200 ease-out hover:border-slate-200/80 hover:-translate-y-0.5 hover:shadow-md">
+    <div class="bg-white rounded-lg border border-slate-100 shadow-sm overflow-hidden">
         <form method="POST" action="<?= $formAction ?>" class="p-6 md:p-8 space-y-6" novalidate>
             <!-- Copropriétaire débiteur -->
             <div>
@@ -197,7 +197,7 @@ require_once __DIR__ . '/includes/header.php';
                     name="coproprietaire_id"
                     id="coproprietaire_id"
                     required
-                    class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 bg-white shadow-sm transition-all duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-indigo-500/20 <?= isset($errors['coproprietaire_id']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-indigo-500' ?>"
+                    class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 bg-white shadow-sm transition duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-sky-500/20 <?= isset($errors['coproprietaire_id']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-sky-500' ?>"
                 >
                     <option value="">-- Sélectionner le copropriétaire --</option>
                     <?php foreach ($coproprietairesList as $cp): ?>
@@ -219,7 +219,7 @@ require_once __DIR__ . '/includes/header.php';
                 <select
                     name="appel_fonds_id"
                     id="appel_fonds_id"
-                    class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 bg-white shadow-sm transition-all duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-indigo-500/20 <?= isset($errors['appel_fonds_id']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-indigo-500' ?>"
+                    class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 bg-white shadow-sm transition duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-sky-500/20 <?= isset($errors['appel_fonds_id']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-sky-500' ?>"
                 >
                     <option value="">-- Aucun / Règlement libre d'avance --</option>
                     <?php foreach ($appelsFondsList as $af): ?>
@@ -246,7 +246,7 @@ require_once __DIR__ . '/includes/header.php';
                         value="<?= htmlspecialchars((string)$montant) ?>"
                         placeholder="Ex: 350.00"
                         required
-                        class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 shadow-sm transition-all duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-indigo-500/20 <?= isset($errors['montant']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-indigo-500' ?>"
+                        class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 shadow-sm transition duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-sky-500/20 <?= isset($errors['montant']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-sky-500' ?>"
                     >
                     <?php if (isset($errors['montant'])): ?>
                         <p class="mt-1.5 text-xs text-rose-600 font-medium"><?= htmlspecialchars($errors['montant']) ?></p>
@@ -263,7 +263,7 @@ require_once __DIR__ . '/includes/header.php';
                         id="date_paiement"
                         value="<?= htmlspecialchars($date_paiement) ?>"
                         required
-                        class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 shadow-sm transition-all duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-indigo-500/20 <?= isset($errors['date_paiement']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-indigo-500' ?>"
+                        class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 shadow-sm transition duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-sky-500/20 <?= isset($errors['date_paiement']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-sky-500' ?>"
                     >
                     <?php if (isset($errors['date_paiement'])): ?>
                         <p class="mt-1.5 text-xs text-rose-600 font-medium"><?= htmlspecialchars($errors['date_paiement']) ?></p>
@@ -279,7 +279,7 @@ require_once __DIR__ . '/includes/header.php';
                 <select
                     name="mode_paiement"
                     id="mode_paiement"
-                    class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 bg-white shadow-sm transition-all duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-indigo-500/20 <?= isset($errors['mode_paiement']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-indigo-500' ?>"
+                    class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 bg-white shadow-sm transition duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-sky-500/20 <?= isset($errors['mode_paiement']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-sky-500' ?>"
                 >
                     <?php foreach ($modesList as $mKey => $mLabel): ?>
                         <option value="<?= htmlspecialchars($mKey) ?>" <?= $mode_paiement === $mKey ? 'selected' : '' ?>>
@@ -303,7 +303,7 @@ require_once __DIR__ . '/includes/header.php';
                     id="reference"
                     value="<?= htmlspecialchars($reference) ?>"
                     placeholder="Ex: VIR-2026-042, Chq #98214..."
-                    class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 shadow-sm transition-all duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-indigo-500/20 <?= isset($errors['reference']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-indigo-500' ?>"
+                    class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 shadow-sm transition duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-sky-500/20 <?= isset($errors['reference']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-sky-500' ?>"
                 >
                 <?php if (isset($errors['reference'])): ?>
                     <p class="mt-1.5 text-xs text-rose-600 font-medium"><?= htmlspecialchars($errors['reference']) ?></p>
@@ -320,16 +320,16 @@ require_once __DIR__ . '/includes/header.php';
                     id="remarques"
                     rows="2"
                     placeholder="Commentaires additionnels..."
-                    class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 shadow-sm transition-all duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-indigo-500/20 border-slate-300 hover:border-slate-400 focus:border-indigo-500"
+                    class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 shadow-sm transition duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-sky-500/20 border-slate-300 hover:border-slate-400 focus:border-sky-500"
                 ><?= htmlspecialchars($remarques) ?></textarea>
             </div>
 
             <!-- Actions -->
             <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                <a href="<?= $backUrl ?>" class="px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-all duration-150 ease-out">
+                <a href="<?= $backUrl ?>" class="px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors duration-150 ease-out">
                     Annuler
                 </a>
-                <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 shadow-sm hover:shadow-md active:scale-[0.97] transition-all duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 shadow-sm hover:shadow-md active:scale-[0.97] transition duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-sky-500">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                     </svg>

@@ -50,24 +50,40 @@ function estConnecte(): bool
 function cheminAccueilParRole(string $role): string
 {
     $accueil = [
-        'ADMIN'        => 'admin/dashboard.php',
+        'ADMIN'        => 'admin/utilisateurs.php',
         'SYNDIC'       => 'dashboard.php',
-        'PROPRIETAIRE' => 'proprietaire/mon_compte.php',
+        'PROPRIETAIRE' => 'proprietaire/mes-fiches.php',
     ];
 
     return $accueil[$role] ?? 'login.php';
 }
 
-/** Libellé et style de badge associés au rôle. */
+/** Libellé, badge et description associés au rôle. */
 function infosRole(string $role): array
 {
     $roles = [
-        'ADMIN'        => ['label' => 'Administrateur', 'badge' => 'bg-rose-50 text-rose-700 border-rose-200'],
-        'SYNDIC'       => ['label' => 'Syndic',         'badge' => 'bg-sky-50 text-sky-700 border-sky-200'],
-        'PROPRIETAIRE' => ['label' => 'Copropriétaire', 'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+        'ADMIN'        => [
+            'label'       => 'Administrateur',
+            'badge'       => 'bg-rose-50 text-rose-700 border-rose-200',
+            'description' => 'Gestion globale du système et des utilisateurs',
+        ],
+        'SYNDIC'       => [
+            'label'       => 'Syndic',
+            'badge'       => 'bg-sky-50 text-sky-700 border-sky-200',
+            'description' => 'Gestion opérationnelle, lots, charges et finances',
+        ],
+        'PROPRIETAIRE' => [
+            'label'       => 'Copropriétaire',
+            'badge'       => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            'description' => 'Consultation de lots, appels de fonds et réclamations',
+        ],
     ];
 
-    return $roles[$role] ?? ['label' => $role, 'badge' => 'bg-slate-100 text-slate-600 border-slate-200'];
+    return $roles[$role] ?? [
+        'label'       => $role,
+        'badge'       => 'bg-slate-100 text-slate-600 border-slate-200',
+        'description' => 'Accès standard',
+    ];
 }
 
 /** Initiales affichées dans les avatars. */
@@ -99,11 +115,12 @@ function connecterUtilisateur(array $utilisateur): void
     session_regenerate_id(true);
 
     $_SESSION['utilisateur'] = [
-        'id'     => (int) $utilisateur['id'],
-        'nom'    => $utilisateur['nom'],
-        'prenom' => $utilisateur['prenom'],
-        'email'  => $utilisateur['email'],
-        'role'   => $utilisateur['role'],
+        'id'                => (int) $utilisateur['id'],
+        'nom'               => $utilisateur['nom'],
+        'prenom'            => $utilisateur['prenom'],
+        'email'             => $utilisateur['email'],
+        'role'              => $utilisateur['role'],
+        'coproprietaire_id' => isset($utilisateur['coproprietaire_id']) ? (int) $utilisateur['coproprietaire_id'] : null,
     ];
 }
 
@@ -117,4 +134,38 @@ function deconnecter(): void
     }
 
     session_destroy();
+}
+
+/**
+ * Jeton anti-falsification de requête cross-site, créé à la première ouverture
+ * de formulaire et valable toute la session.
+ */
+function jetonCSRF(): string
+{
+    if (empty($_SESSION['csrf_jeton'])) {
+        $_SESSION['csrf_jeton'] = bin2hex(random_bytes(32));
+    }
+
+    return $_SESSION['csrf_jeton'];
+}
+
+/** Champ masqué à insérer dans tout formulaire qui écrit en base. */
+function champCSRF(): string
+{
+    return '<input type="hidden" name="_csrf" value="' . htmlspecialchars(jetonCSRF(), ENT_QUOTES) . '">';
+}
+
+/**
+ * Coupe court d'une soumission dont le jeton manque ou ne correspond pas :
+ * sans lui, une page externe pourrait faire créer un compte administrateur
+ * par un administrateur déjà connecté.
+ */
+function exigerCSRF(): void
+{
+    $fourni = (string) ($_POST['_csrf'] ?? '');
+
+    if ($fourni === '' || !hash_equals(jetonCSRF(), $fourni)) {
+        http_response_code(403);
+        exit('Votre session a expiré ou le formulaire a été altéré. Rechargez la page et réessayez.');
+    }
 }

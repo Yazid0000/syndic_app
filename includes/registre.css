@@ -1,0 +1,759 @@
+/*
+ * Registre — surcouche d'un seul écran (tableau de bord).
+ *
+ * Le rail n'est plus une decoration sombre mais la meme matiere que le papier :
+ * filets fins, une seule teinte d'accent, chiffres en mono tabulaire pour que
+ * les colonnes s'alignent au chiffre pres.
+ *
+ * Les selecteurs portent un id ou un attribut : la feuille du CDN Tailwind est
+ * injectee apres la notre, donc a specificite egale elle gagnerait.
+ */
+
+body {
+    background: #F2EFE8;
+    color: #191713;
+}
+
+/* --- Le rail ------------------------------------------------------------ */
+
+#nav-drawer {
+    background: #F2EFE8;
+    color: #6E6758;
+    border-right: 1px solid rgba(25, 23, 19, .32);
+}
+
+/* Bandeau de marque : meme fond que le rail, un simple filet le separe. */
+#nav-drawer > div:first-child {
+    background: transparent;
+    border-bottom: 1px solid rgba(25, 23, 19, .14);
+}
+
+#nav-drawer nav a {
+    color: #6E6758;
+    border-radius: 0;
+    border-left: 2px solid transparent;
+    transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+
+#nav-drawer nav a:hover {
+    background: rgba(156, 59, 34, .10);
+    color: #191713;
+    transform: none;
+}
+
+#nav-drawer nav a[aria-current="page"] {
+    background: transparent;
+    color: #191713;
+    font-weight: 500;
+    border-left-color: #9C3B22;
+    box-shadow: none;
+}
+
+/* --- Bloc profil et deconnexion ----------------------------------------- */
+
+#nav-drawer > div:last-child {
+    border-top: 1px solid rgba(25, 23, 19, .14);
+}
+
+#nav-drawer .avatar-panneau {
+    background: rgba(25, 23, 19, .06);
+    border-color: rgba(25, 23, 19, .32);
+    color: #191713;
+}
+
+/* Le nom était en text-white, conceived pour un rail sombre : sur fond papier
+   il devient invisible. L'identité doit rester lisible sur la nouvelle
+   surface, c'est la seule correction qui n'est pas Esthetique. */
+#nav-drawer .nom-utilisateur {
+    color: #191713;
+}
+
+#nav-drawer .email-utilisateur {
+    color: #6E6758;
+}
+
+/* Le badge de rôle garde sa couleur sémantique : elle porte une information
+   (qui est connecté), pas une décoration. Le badge d'origine, en revanche,
+   était une pastille bleue à contour vert-bleu qui n'avait aucun sens dans
+   une gamme terre cuite. On le ramène au carré plein et au mot, comme les
+   statuts du registre, en gardant la teinte d'origine. */
+#nav-drawer .badge-role {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    border-radius: 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+#nav-drawer a[href$="logout.php"] {
+    color: #6E6758;
+    border-color: rgba(25, 23, 19, .32);
+}
+
+#nav-drawer a[href$="logout.php"]:hover {
+    color: #9C3B22;
+    background: rgba(156, 59, 34, .10);
+    border-color: #9C3B22;
+}
+
+/* --- La barre du haut ---------------------------------------------------- */
+
+/* Ces trois surfaces sont visées via « body .classe » et non par un selecteur
+   de type : « main » (0,0,1) perdrait contre la classe utilitaire
+   « bg-slate-50 » (0,1,0), et « .barre-haut » seul (0,1,0) égalerait
+   « bg-white » — le CDN étant injecté après, c'est lui qui l'emporterait.
+   Le préfixe « body » tranche en notre faveur sans recourir à !important. */
+body .barre-haut {
+    background: #F2EFE8;
+    border-bottom: 1px solid rgba(25, 23, 19, .32);
+    box-shadow: none;
+}
+
+.barre-haut h1 {
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -.01em;
+    color: #191713;
+}
+
+/* Préfixé par « body » comme les surfaces : seul, « .avatar-barre » (0,1,0)
+   serait égal à « bg-slate-200 » (0,1,0), et le CDN injecté après gagnerait. */
+body .avatar-barre {
+    background: rgba(25, 23, 19, .06);
+    border-color: rgba(25, 23, 19, .32);
+    color: #191713;
+}
+
+/* --- Fond de page et pied ----------------------------------------------- */
+
+body .surface-page {
+    background: #F2EFE8;
+}
+
+body .pied-page {
+    background: #F2EFE8;
+    border-top: 1px solid rgba(25, 23, 19, .14);
+    color: #6E6758;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+}
+
+/* --- Le contenu --------------------------------------------------------- */
+
+.registre {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    font-size: 14px;
+    color: #191713;
+}
+
+.caps {
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    font-size: 10px;
+    font-weight: 600;
+    color: #6E6758;
+}
+
+/* Bande de situation : quatre colonnes, un filet vertical entre elles. */
+.situation {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid rgba(25, 23, 19, .32);
+}
+
+.pos {
+    padding: 20px 22px;
+    border-left: 1px solid rgba(25, 23, 19, .14);
+}
+
+.pos:first-child {
+    border-left: 0;
+    padding-left: 0;
+}
+
+/* Chiffres : la police n'est pas seulement décorative, elle aligne les
+   colonnes au chiffre près grâce aux chiffres tabulaires. */
+.pos .v {
+    font-family: 'IBM Plex Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 29px;
+    font-weight: 500;
+    letter-spacing: -.02em;
+    margin: 11px 0 5px;
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+}
+
+.pos .v i {
+    font-style: normal;
+    font-size: 15px;
+    color: #6E6758;
+}
+
+.pos .n {
+    color: #6E6758;
+    font-size: 12px;
+}
+
+.pos .n em {
+    font-style: normal;
+    color: #191713;
+}
+
+/* Actions : un seul accent. La seconde est en contour, pas d'une autre
+   couleur — trois couleurs d'action étaient le tic le plus visible. */
+.actions-registre {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    padding: 16px 0 0;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 16px;
+    border: 1px solid rgba(25, 23, 19, .32);
+    background: transparent;
+    color: #191713;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+}
+
+.btn:hover {
+    background: rgba(156, 59, 34, .10);
+    border-color: #9C3B22;
+    color: #9C3B22;
+}
+
+.btn-fort {
+    background: #9C3B22;
+    border-color: #9C3B22;
+    color: #FAF8F3;
+}
+
+.btn-fort:hover {
+    background: #7E2F1B;
+    border-color: #7E2F1B;
+    color: #FAF8F3;
+}
+
+/* Piste de répartition */
+.rep {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 0 16px;
+    border-bottom: 1px solid rgba(25, 23, 19, .32);
+}
+
+.piste {
+    flex: 1;
+    height: 5px;
+    background: rgba(156, 59, 34, .10);
+    position: relative;
+}
+
+.piste i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: #9C3B22;
+}
+
+.legende {
+    display: flex;
+    gap: 18px;
+    font-size: 11.5px;
+    color: #6E6758;
+    white-space: nowrap;
+}
+
+.legende em {
+    font-style: normal;
+    color: #191713;
+    font-family: 'IBM Plex Mono', monospace;
+}
+
+/* Un carré plein plutôt qu'une pastille : la couleur n'est plus un ornement
+   mais un marqueur de position dans la légende. */
+.legende s {
+    width: 5px;
+    height: 5px;
+    display: inline-block;
+    margin-right: 5px;
+    text-decoration: none;
+}
+
+.legende .s1 { background: #9C3B22; }
+.legende .s2 { background: #6E6758; opacity: .35; }
+
+.vide-flux {
+    padding: 15px 0 16px;
+    border-bottom: 1px solid rgba(25, 23, 19, .32);
+    color: #6E6758;
+    font-size: 12px;
+}
+
+/* --- Les registres ------------------------------------------------------ */
+
+.colonnes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-top: 30px;
+}
+
+.reg {
+    border: 1px solid rgba(25, 23, 19, .32);
+    background: #FAF8F3;
+}
+
+.reg .tete {
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(25, 23, 19, .32);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.reg .tete h2 {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -.01em;
+    color: #191713;
+}
+
+.lien-reg {
+    font-size: 12px;
+    color: #6E6758;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.lien-reg:hover {
+    color: #9C3B22;
+}
+
+.reg table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.reg thead th {
+    text-align: left;
+    padding: 9px 18px;
+    border-bottom: 1px solid rgba(25, 23, 19, .32);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #6E6758;
+}
+
+.reg tbody td {
+    padding: 10px 18px;
+    border-bottom: 1px solid rgba(25, 23, 19, .14);
+    vertical-align: top;
+    color: #191713;
+}
+
+.reg tbody tr:hover td {
+    background: rgba(156, 59, 34, .05);
+}
+
+/* Montant : aligné à droite, jamais justifié — la colonne doit se lire
+   comme un talon de chéquier. */
+.reg .d { text-align: right; }
+
+.reg .mnt {
+    font-family: 'IBM Plex Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.reg .sous {
+    display: block;
+    margin-top: 2px;
+    color: #6E6758;
+    font-size: 11.5px;
+    font-weight: 400;
+}
+
+/* Statut : un carré plein et un mot. La pastille colorée était une
+   décoration de badge ; ici la couleur est portée par le carré. */
+.st {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+    color: #6E6758;
+}
+
+.st s {
+    width: 6px;
+    height: 6px;
+    display: block;
+    background: currentColor;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.st-paye       { color: #4A6B4C; }
+.st-en_attente { color: #8A6A20; }
+.st-en_retard  { color: #9C3B22; }
+.st-annule     { color: #6E6758; opacity: .6; }
+
+/* Pied de registre : le total est ici, pas dans une carte KPI. */
+.solde {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 13px 18px;
+    border-top: 1px solid rgba(25, 23, 19, .32);
+}
+
+.solde .v {
+    font-family: 'IBM Plex Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.solde .v.accent { color: #9C3B22; }
+
+/* --- En-tête de page de liste (charges, paiements...) ------------------- */
+
+.entete-reg {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(25, 23, 19, .32);
+}
+
+.titre-reg {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: -.01em;
+    color: #191713;
+}
+
+.sous-titre-reg {
+    margin-top: 3px;
+    color: #6E6758;
+    font-size: 13px;
+}
+
+/* Les chiffres d'en-tête sont alignés sur une même ligne de base : le total
+   et le nombre d'opérations se lisent d'un coup d'œil. */
+.chiffres-reg {
+    display: flex;
+    align-items: flex-end;
+    gap: 22px;
+}
+
+.pos-titre .v,
+.pos-compte .v2 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    letter-spacing: -.02em;
+    margin-top: 7px;
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+}
+
+.pos-titre .v { font-size: 24px; }
+
+.pos-titre .v i {
+    font-style: normal;
+    font-size: 14px;
+    color: #6E6758;
+}
+
+.pos-compte .v2 { font-size: 24px; }
+
+/* --- Barre de filtres --------------------------------------------------- */
+
+.barre-filtres {
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(25, 23, 19, .14);
+}
+
+.registre .champ-reg {
+    border-color: rgba(25, 23, 19, .32);
+    background: #FAF8F3;
+    color: #191713;
+}
+
+.registre .champ-reg:focus {
+    border-color: #9C3B22;
+}
+
+.raz-filtre {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 12px;
+    color: #6E6758;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.raz-filtre:hover {
+    color: #9C3B22;
+}
+
+/* Le <button class="btn"> des filtres est un bouton, pas un lien : on retire
+   le soulignement par défaut du navigateur. */
+button.btn {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+/* Registre pleine largeur : la colonne des dates mérite son mono aussi. */
+.reg .mono {
+    font-family: 'IBM Plex Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: #6E6758;
+}
+
+.reg .sous.italic {
+    font-style: italic;
+}
+
+/* --- État vide ---------------------------------------------------------- */
+
+/* etat-vide.php est partagé par toutes les pages ; dans un registre on en
+   reprend les teintes. On le cible par td[colspan], que seul cet include
+   produit — pas de classe à ajouter dans le PHP partagé. */
+.reg td[colspan] > div {
+    padding: 44px 16px;
+}
+
+.reg td[colspan] svg {
+    color: rgba(25, 23, 19, .22);
+    width: 36px;
+    height: 36px;
+}
+
+.reg td[colspan] p:first-of-type { color: #191713; }
+
+.reg td[colspan] p:last-of-type { color: #6E6758; }
+
+/* Le lien de sortie passe en terre cuite : c'est le seul accent de l'écran
+   quand la liste est vide, il doit se voir. */
+.reg td[colspan] a { color: #9C3B22; }
+
+.reg td[colspan] a:hover { color: #7E2D18; }
+
+/* Catégories et modes de règlement : le carré reprend la teinte d'origine,
+   sans pastille ni contour — même grammaire que les statuts d'appels. */
+.st-cat-maintenance      { color: #8A6A20; }
+.st-cat-travaux          { color: #9C3B22; }
+.st-cat-assurance        { color: #4A6B4C; }
+.st-cat-eau_electricite  { color: #3F5E7A; }
+.st-cat-honoraires       { color: #6E6758; }
+.st-cat-autre            { color: #6E6758; opacity: .6; }
+
+.st-mode-virement        { color: #3F5E7A; }
+.st-mode-cheque          { color: #4A6B4C; }
+.st-mode-especes         { color: #8A6A20; }
+.st-mode-prelevement     { color: #9C3B22; }
+.st-mode-autre           { color: #6E6758; opacity: .6; }
+
+/* La référence de règlement est une cote d'archive : elle se lit en mono,
+   dans une encre discrète, sans encadré ni fond. */
+.ref {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
+    color: #6E6758;
+    opacity: .8;
+}
+
+.reg .ref.mono { color: #6E6758; white-space: normal; }
+
+/* --- Écrans étroits -----------------------------------------------------
+   Un tableau à trois colonnes n'a pas à rester un tableau : sous 860px la
+   ligne se recompose en écriture comptable (intitulé, puis méta à droite).
+   C'est plus lisible qu'un tableau écrasé, et cohérent avec le concept. */
+
+@media (max-width: 1023.98px) {
+    .situation {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* En paire, le filet de gauche du second de la ligne tombe sur le bord. */
+    .pos:nth-child(3) {
+        border-left: 0;
+        padding-left: 0;
+    }
+
+    .colonnes {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+}
+
+@media (max-width: 639.98px) {
+    /* Un montant ne se coupe jamais en deux lignes : l'espace de milliers
+       inséré par number_format est une espace normale, donc une coupure
+       possible. Le chiffre reste entier, l'en-tête prend la largeur. */
+    .pos-titre .v,
+    .pos-compte .v2,
+    .solde .v,
+    .reg .mnt {
+        white-space: nowrap;
+    }
+
+    .chiffres-reg {
+        width: 100%;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    /* Le total est déjà en pied de registre, juste sous la liste : le répéter
+       ici en haut ajoute un nombre identique que le lecteur voit deux fois. */
+    .pos-titre { display: none; }
+
+    .registre .btn-fort { white-space: nowrap; }
+
+    .situation {
+        grid-template-columns: 1fr;
+    }
+
+    .pos {
+        border-left: 0;
+        padding: 14px 0;
+        border-bottom: 1px solid rgba(25, 23, 19, .14);
+    }
+
+    .pos:last-child { border-bottom: 0; }
+
+    .pos .v { font-size: 25px; margin: 7px 0 3px; }
+
+    /* Plein largeur : deux boutons côte à côte se coupent, on les empile. */
+    .actions-registre {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .reg thead { display: none; }
+
+    .reg tbody tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 2px 10px;
+        padding: 11px 18px;
+        border-bottom: 1px solid rgba(25, 23, 19, .14);
+    }
+
+    /* !important : responsive.php impose déjà 0.75rem sur les cellules via
+       `main table:not(.en-cartes) :is(th,td)`, dont le :not() lui donne plus
+       de poids qu'un simple `.reg tbody td`. On monte d'un cran pour passer devant. */
+    main .registre .reg tbody td {
+        display: block;
+        padding: 0 !important;
+        border-bottom: 0;
+    }
+
+    /* L'intitulé occupe la ligne, la colonne de droite porte le montant. */
+    .reg tbody td:first-child {
+        grid-column: 1;
+    }
+
+    .reg tbody td:last-child {
+        grid-column: 2;
+        grid-row: 1;
+        text-align: right;
+    }
+
+    /* Le statut passe sous l'intitulé, en pleine largeur. */
+    .reg tbody td:nth-child(2):not(:last-child) {
+        grid-column: 1 / -1;
+        margin-top: 4px;
+    }
+
+    /* Registre à quatre colonnes (charges, paiements) : la catégorie et la date
+       passent sur une ligne meta commune, sinon elles s'empilent sur trois
+       niveaux et la ligne devient plus haute que l'écran. */
+    .reg-large tbody tr {
+        grid-template-columns: 1fr auto;
+    }
+
+    .reg-large tbody td:nth-child(2) {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        margin-top: 4px;
+    }
+
+    .reg-large tbody td:nth-child(3) {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        text-align: left;
+    }
+
+    .reg-large tbody td:nth-child(4) {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    /* Registre à cinq colonnes (paiements) : copropriétaire et montant sur la
+       première ligne, appel puis mode+date en méta, sinon la ligne dépasse la
+       hauteur de l'écran. */
+    .reg-wide tbody tr {
+        grid-template-columns: 1fr auto;
+    }
+
+    .reg-wide tbody td:nth-child(1) { grid-column: 1; grid-row: 1; }
+
+    .reg-wide tbody td:nth-child(5) {
+        grid-column: 2;
+        grid-row: 1;
+        text-align: right;
+    }
+
+    .reg-wide tbody td:nth-child(2) {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        margin-top: 4px;
+    }
+
+    .reg-wide tbody td:nth-child(3) {
+        grid-column: 1;
+        grid-row: 3;
+        margin-top: 4px;
+    }
+
+    .reg-wide tbody td:nth-child(4) {
+        grid-column: 2;
+        grid-row: 3;
+        margin-top: 4px;
+        text-align: right;
+    }
+
+    .reg tbody tr:hover td { background: none; }
+    .reg tbody tr:hover { background: rgba(156, 59, 34, .05); }
+}

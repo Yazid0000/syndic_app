@@ -88,13 +88,13 @@ require_once __DIR__ . '/includes/header.php';
     <div class="flex items-center justify-between">
         <div>
             <div class="flex items-center gap-2 text-sm text-slate-500 mb-1">
-                <a href="coproprietaires.php" class="hover:text-slate-800 transition-all duration-150 ease-out">Copropriétaires</a>
+                <a href="coproprietaires.php" class="hover:text-slate-800 transition-colors duration-150 ease-out">Copropriétaires</a>
                 <span>/</span>
                 <span class="text-slate-800 font-medium">Nouveau</span>
             </div>
             <h2 class="text-2xl font-bold tracking-tight text-slate-900">Ajouter un copropriétaire</h2>
         </div>
-        <a href="coproprietaires.php" class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 shadow-sm hover:shadow-md active:scale-[0.97] transition-all duration-150 ease-out">
+        <a href="coproprietaires.php" class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 shadow-sm hover:shadow-md active:scale-[0.97] transition duration-150 ease-out">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
@@ -103,7 +103,7 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <?php if (isset($errors['general'])): ?>
-        <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 flex items-start gap-3">
+        <div class="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 flex items-start gap-3">
             <svg class="w-5 h-5 text-rose-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
             </svg>
@@ -112,7 +112,7 @@ require_once __DIR__ . '/includes/header.php';
     <?php endif; ?>
 
     <!-- Formulaire -->
-    <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden transition duration-200 ease-out hover:border-slate-200/80 hover:-translate-y-0.5 hover:shadow-md">
+    <div class="bg-white rounded-lg border border-slate-100 shadow-sm overflow-hidden">
         <form method="POST" action="ajouter-coproprietaire.php" class="p-6 md:p-8 space-y-6" novalidate>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <!-- Nom -->
@@ -126,7 +126,7 @@ require_once __DIR__ . '/includes/header.php';
                         id="nom" 
                         value="<?= htmlspecialchars($nom) ?>" 
                         required
-                        class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 shadow-sm transition-all duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-indigo-500/20 <?= isset($errors['nom']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-indigo-500' ?>"
+                        class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 shadow-sm transition duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-sky-500/20 <?= isset($errors['nom']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-sky-500' ?>"
                         placeholder="Ex: Dupont"
                     >
                     <?php if (isset($errors['nom'])): ?>
@@ -145,7 +145,7 @@ require_once __DIR__ . '/includes/header.php';
                         id="prenom" 
                         value="<?= htmlspecialchars($prenom) ?>" 
                         required
-                        class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 shadow-sm transition-all duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-indigo-500/20 <?= isset($errors['prenom']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-indigo-500' ?>"
+                        class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 shadow-sm transition duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-sky-500/20 <?= isset($errors['prenom']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-sky-500' ?>"
                         placeholder="Ex: Jean"
                     >
                     <?php if (isset($errors['prenom'])): ?>
@@ -164,7 +164,7 @@ require_once __DIR__ . '/includes/header.php';
                         id="email" 
                         value="<?= htmlspecialchars($email) ?>" 
                         required
-                        class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 shadow-sm transition-all duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-indigo-500/20 <?= isset($errors['email']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-indigo-500' ?>"
+                        class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 shadow-sm transition duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-sky-500/20 <?= isset($errors['email']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-sky-500' ?>"
                         placeholder="jean.dupont@email.com"
                     >
                     <?php if (isset($errors['email'])): ?>
@@ -182,7 +182,7 @@ require_once __DIR__ . '/includes/header.php';
                         name="telephone" 
                         id="telephone" 
                         value="<?= htmlspecialchars($telephone) ?>" 
-                        class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 shadow-sm transition-all duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-indigo-500/20 <?= isset($errors['telephone']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-indigo-500' ?>"
+                        class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 shadow-sm transition duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-sky-500/20 <?= isset($errors['telephone']) ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 hover:border-slate-400 focus:border-sky-500' ?>"
                         placeholder="06 12 34 56 78"
                     >
                     <?php if (isset($errors['telephone'])): ?>
@@ -201,7 +201,7 @@ require_once __DIR__ . '/includes/header.php';
                     name="adresse" 
                     id="adresse" 
                     value="<?= htmlspecialchars($adresse) ?>" 
-                    class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 shadow-sm transition-all duration-150 ease-out border-slate-300 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 <?= isset($errors['adresse']) ? 'border-rose-400 bg-rose-50/30' : '' ?>"
+                    class="w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-900 shadow-sm transition duration-150 ease-out border-slate-300 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 <?= isset($errors['adresse']) ? 'border-rose-400 bg-rose-50/30' : '' ?>"
                     placeholder="12 Avenue des Fleurs, 75016 Paris"
                 >
                 <?php if (isset($errors['adresse'])): ?>
@@ -211,10 +211,10 @@ require_once __DIR__ . '/includes/header.php';
 
             <!-- Actions -->
             <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                <a href="coproprietaires.php" class="px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-all duration-150 ease-out">
+                <a href="coproprietaires.php" class="px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors duration-150 ease-out">
                     Annuler
                 </a>
-                <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 shadow-sm hover:shadow-md active:scale-[0.97] transition-all duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 shadow-sm hover:shadow-md active:scale-[0.97] transition duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-sky-500">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                     </svg>

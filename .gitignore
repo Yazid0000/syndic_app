@@ -1,3 +1,7 @@
 .DS_Store
 .cline/
 config/database.php
+
+# Maquettes de travail, non livrees
+__prototype-registre.html
+__capture_session.php
