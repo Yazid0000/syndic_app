@@ -175,3 +175,50 @@ ON DUPLICATE KEY UPDATE `titre` = VALUES(`titre`);
 INSERT INTO `paiements` (`id`, `coproprietaire_id`, `appel_fonds_id`, `montant`, `date_paiement`, `mode_paiement`, `reference`, `remarques`) VALUES
 (4, 4, 9, 310.00, '2025-10-12', 'virement', 'VIR-2025-118', 'Règlement des charges du 4e trimestre 2025')
 ON DUPLICATE KEY UPDATE `montant` = VALUES(`montant`);
+
+-- ============================================================
+-- 8. Table des réclamations / demandes des copropriétaires
+--    Créées depuis l'espace propriétaire, traitées par le syndic
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `reclamations` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `coproprietaire_id` INT UNSIGNED NOT NULL,
+    `immeuble_id` INT UNSIGNED NULL,
+    `lot_id` INT UNSIGNED NULL,
+    `type_demande` ENUM('panne', 'fuite', 'comptabilite', 'administratif', 'autre') NOT NULL DEFAULT 'autre',
+    `description` TEXT NOT NULL,
+    `statut` ENUM('nouvelle', 'en_cours', 'traitee', 'rejetee') NOT NULL DEFAULT 'nouvelle',
+    `reponse` TEXT NULL,
+    `traite_par` INT UNSIGNED NULL,
+    `date_creation` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `date_traitement` DATETIME NULL DEFAULT NULL,
+    CONSTRAINT `fk_reclamations_coproprietaire` FOREIGN KEY (`coproprietaire_id`) REFERENCES `coproprietaires` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT `fk_reclamations_immeuble` FOREIGN KEY (`immeuble_id`) REFERENCES `immeubles` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT `fk_reclamations_lot` FOREIGN KEY (`lot_id`) REFERENCES `lots` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT `fk_reclamations_utilisateur` FOREIGN KEY (`traite_par`) REFERENCES `utilisateurs` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+-- 9. Table des documents de copropriété (PV d'AG, règlements, attestations)
+--    Publiés par le syndic, consultables par les copropriétaires concernés
+CREATE TABLE IF NOT EXISTS `documents` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `immeuble_id` INT UNSIGNED NULL,
+    `titre` VARCHAR(150) NOT NULL,
+    `type` ENUM('pv_ag', 'reglement', 'attestation', 'compte_rendu', 'justificatif', 'autre') NOT NULL DEFAULT 'autre',
+    `date_document` DATE NOT NULL,
+    `fichier` VARCHAR(255) NULL,
+    `lien_externe` VARCHAR(500) NULL,
+    `description` VARCHAR(255) NULL,
+    `visible_proprietaires` TINYINT(1) NOT NULL DEFAULT 1,
+    `ajoute_par` INT UNSIGNED NULL,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT `fk_documents_immeuble` FOREIGN KEY (`immeuble_id`) REFERENCES `immeubles` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT `fk_documents_utilisateur` FOREIGN KEY (`ajoute_par`) REFERENCES `utilisateurs` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+-- Historique de démonstration : une demande traitée et une demande en attente
+INSERT INTO `reclamations` (`id`, `coproprietaire_id`, `immeuble_id`, `lot_id`, `type_demande`, `description`, `statut`, `reponse`, `traite_par`, `date_creation`, `date_traitement`) VALUES
+(1, 4, 2, 6, 'panne', "L'éclairage du hall du 4e étage ne fonctionne plus depuis le 20/12.", 'traitee', 'Intervention réalisée : ampoule LED et détecteur de présence remplacés.', 2, '2025-12-21 09:12:00', '2025-12-23 16:40:00'),
+(2, 2, 1, 3, 'fuite', "Traces d'humidité au plafond de la cage d'escalier entre le 1er et le 2e étage.", 'nouvelle', NULL, NULL, '2026-01-08 18:05:00', NULL)
+ON DUPLICATE KEY UPDATE `description` = VALUES(`description`);
