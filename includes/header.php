@@ -97,9 +97,20 @@ $estSombre = $themePage === 'sombre';
     require_once __DIR__ . '/responsive.php';
     require_once __DIR__ . '/recherche.php';
 
-    /* Surcouche d'un seul ecran :see registre.css. */
+    /* Palette papier : universelle, elle remplace le bleu SaaS sur tous les
+       ecrans. Chargee ici plutot que page par page pour qu'aucune ne puisse
+       en rester exclue par oubli. */
+    require_once __DIR__ . '/palette-papier.php';
+
+    /* Surcouche d'un seul ecran : see registre.css.
+       Un .css produit un <link>, un .php est inclus : une surcouche a besoin
+       de variables et de selecteurs scopes, pas seulement de regles. */
     if (isset($feuilleSurcouche)) {
-        echo '<link rel="stylesheet" href="' . htmlspecialchars(urlApp($feuilleSurcouche)) . '">';
+        if (str_ends_with($feuilleSurcouche, '.php')) {
+            require_once __DIR__ . '/../' . $feuilleSurcouche;
+        } else {
+            echo '<link rel="stylesheet" href="' . htmlspecialchars(urlApp($feuilleSurcouche)) . '">';
+        }
     }
 
     /* Le thème est chargé seulement si la page le demande : la feuille
@@ -130,7 +141,7 @@ $estSombre = $themePage === 'sombre';
         .point-logo { color: #9C3B22; }
     </style>
 </head>
-<body class="h-full flex flex-col text-slate-800 antialiased font-sans">
+<body class="papier h-full flex flex-col text-slate-800 antialiased font-sans">
     <!-- Fond du tiroir : sous lg seule la navigation est visible une fois ouverte.
          Déclenché au pointerdown (réponse immédiate) et non au click. -->
     <div id="nav-backdrop" class="nav-backdrop fixed inset-0 z-40 bg-slate-900/60 lg:hidden" aria-hidden="true"></div>

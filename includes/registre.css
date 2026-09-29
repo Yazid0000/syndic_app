@@ -9,95 +9,11 @@
  * injectee apres la notre, donc a specificite egale elle gagnerait.
  */
 
-body {
-    background: #F2EFE8;
-    color: #191713;
-}
+/* Le fond de page, le rail et le bloc profil sont ports par
+   includes/palette-papier.php : ils s'appliquent a tous les ecrans, pas
+   seulement aux trois qui chargent cette surcouche. Ne pas les reintroduire
+   ici, cela ferait deux sources de verite. */
 
-/* --- Le rail ------------------------------------------------------------ */
-
-#nav-drawer {
-    background: #F2EFE8;
-    color: #6E6758;
-    border-right: 1px solid rgba(25, 23, 19, .32);
-}
-
-/* Bandeau de marque : meme fond que le rail, un simple filet le separe. */
-#nav-drawer > div:first-child {
-    background: transparent;
-    border-bottom: 1px solid rgba(25, 23, 19, .14);
-}
-
-#nav-drawer nav a {
-    color: #6E6758;
-    border-radius: 0;
-    border-left: 2px solid transparent;
-    transition: color 150ms ease-out, background-color 150ms ease-out;
-}
-
-#nav-drawer nav a:hover {
-    background: rgba(156, 59, 34, .10);
-    color: #191713;
-    transform: none;
-}
-
-#nav-drawer nav a[aria-current="page"] {
-    background: transparent;
-    color: #191713;
-    font-weight: 500;
-    border-left-color: #9C3B22;
-    box-shadow: none;
-}
-
-/* --- Bloc profil et deconnexion ----------------------------------------- */
-
-#nav-drawer > div:last-child {
-    border-top: 1px solid rgba(25, 23, 19, .14);
-}
-
-#nav-drawer .avatar-panneau {
-    background: rgba(25, 23, 19, .06);
-    border-color: rgba(25, 23, 19, .32);
-    color: #191713;
-}
-
-/* Le nom était en text-white, conceived pour un rail sombre : sur fond papier
-   il devient invisible. L'identité doit rester lisible sur la nouvelle
-   surface, c'est la seule correction qui n'est pas Esthetique. */
-#nav-drawer .nom-utilisateur {
-    color: #191713;
-}
-
-#nav-drawer .email-utilisateur {
-    color: #6E6758;
-}
-
-/* Le badge de rôle garde sa couleur sémantique : elle porte une information
-   (qui est connecté), pas une décoration. Le badge d'origine, en revanche,
-   était une pastille bleue à contour vert-bleu qui n'avait aucun sens dans
-   une gamme terre cuite. On le ramène au carré plein et au mot, comme les
-   statuts du registre, en gardant la teinte d'origine. */
-#nav-drawer .badge-role {
-    background: transparent;
-    border: 0;
-    padding: 0;
-    border-radius: 0;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 9.5px;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-}
-
-#nav-drawer a[href$="logout.php"] {
-    color: #6E6758;
-    border-color: rgba(25, 23, 19, .32);
-}
-
-#nav-drawer a[href$="logout.php"]:hover {
-    color: #9C3B22;
-    background: rgba(156, 59, 34, .10);
-    border-color: #9C3B22;
-}
 
 /* --- La barre du haut ---------------------------------------------------- */
 
@@ -531,7 +447,47 @@ button.btn {
     font-family: inherit;
 }
 
-/* Registre pleine largeur : la colonne des dates mérite son mono aussi. */
+/* Le statut d'un appel de fonds se change au clic : c'est un <select>, pas un
+   <span>. Il reprend la couleur de sa classe st-* mais perd le carre plein, qu'un
+   select ne peut pas contenir. Le fond et le contour disparaissent aussi : la
+   pastille colorée disait « decoration », la couleur du mot suffit. */
+.reg .st-select {
+    appearance: none;
+    -webkit-appearance: none;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: left;
+    padding: 2px 18px 2px 0;
+    margin: 0;
+    background-color: transparent;
+    border: 0;
+    border-bottom: 1px solid rgba(25, 23, 19, .18);
+    border-radius: 0;
+    cursor: pointer;
+    /* Pas de « color » ici : la couleur vient de la classe st-* du statut.
+       La déclarer l'emporterait sur elle (0,2,0 contre 0,1,0) et le mot
+       retomberait dans l'encre du tableau. */
+    /* La fleche est dessinee en CSS : une <img> heriterait de la couleur du
+       texte, or celle-ci change avec le statut. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%236E6758' stroke-width='1.4' d='M3 4.5L6 7.5L9 4.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1px center;
+    background-size: 11px;
+}
+
+.reg .st-select:hover {
+    border-bottom-color: #9C3B22;
+}
+
+/* La liste deroulante du select herite de la couleur du statut ; on la ramene
+   a l'encre, sinon les options sortaient en vert ou en ocre sur fond systeme. */
+.reg .st-select option {
+    color: #191713;
+    background: #FAF8F3;
+}
+
+/* --- Registre pleine largeur : la colonne des dates mérite son mono aussi. */
 .reg .mono {
     font-family: 'IBM Plex Mono', monospace;
     font-variant-numeric: tabular-nums;
@@ -576,6 +532,93 @@ button.btn {
 .st-cat-eau_electricite  { color: #3F5E7A; }
 .st-cat-honoraires       { color: #6E6758; }
 .st-cat-autre            { color: #6E6758; opacity: .6; }
+
+/* Types de lot : le lot n'est pas une categorie de charge, il decrit la
+   nature physique de la unite. Un seul accent suffit — la nuance du type se
+   dit dans le mot, pas dans une couleur de plus. */
+.st-type-appartement      { color: #191713; }
+.st-type-parking          { color: #6E6758; }
+.st-type-cave             { color: #6E6758; }
+.st-type-local_commercial { color: #9C3B22; }
+.st-type-autre            { color: #6E6758; opacity: .6; }
+
+/* Reclamations : les quatre statuts suivent le meme cycle que les appels de
+   fonds, les types distinguent l'urgence (panne, fuite) du formalisme. */
+.st-statut-nouvelle { color: #3F5E7A; }
+.st-statut-en_cours  { color: #8A6A20; }
+.st-statut-traitee   { color: #4A6B4C; }
+.st-statut-rejetee   { color: #9C3B22; }
+
+.st-dmd-panne         { color: #8A6A20; }
+.st-dmd-fuite         { color: #9C3B22; }
+.st-dmd-comptabilite  { color: #3F5E7A; }
+.st-dmd-administratif { color: #6E6758; }
+.st-dmd-autre         { color: #6E6758; opacity: .6; }
+
+/* Description libre d'une reclamation : c'est du texte de recit, pas une
+   donnee tabulaire. Il se distingue par la graisse plutot que par une couleur,
+   et se limite a quelques lignes pour ne pas allonger la ligne du registre. */
+.reg .note-desc {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #191713;
+    margin: 6px 0 5px;
+    max-width: 34rem;
+}
+
+/* Traitement d'une reclamation : replie par defaut, il s'ouvre dans la
+   colonne plutot que de quitter le registre, pour qu'on garde le fil des
+   demandes voisines pendant qu'on repond. */
+.reg .zone-traitement summary {
+    cursor: pointer;
+    list-style: none;
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #9C3B22;
+    padding: 4px 10px;
+    border: 1px solid rgba(156, 59, 34, .32);
+    border-radius: 4px;
+    white-space: nowrap;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.reg .zone-traitement summary::-webkit-details-marker { display: none; }
+.reg .zone-traitement summary:hover { background: rgba(156, 59, 34, .06); }
+
+.reg .form-traitement {
+    margin-top: 10px;
+    padding: 12px;
+    border: 1px solid rgba(25, 23, 19, .16);
+    background: #F7F5F0;
+    display: grid;
+    gap: 10px;
+    text-align: left;
+}
+
+.reg .label-reg {
+    display: block;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    font-weight: 600;
+    color: #6E6758;
+    margin-bottom: 4px;
+}
+
+/* La demande integrale se lit, elle ne se resedit pas : d'ou la zone en
+   lecture seule, defilee et bornee. */
+.reg .zone-lecture {
+    max-height: 8rem;
+    overflow-y: auto;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-line;
+    color: #191713;
+    padding: 8px 10px;
+    border: 1px solid rgba(25, 23, 19, .14);
+    background: #fff;
+}
 
 .st-mode-virement        { color: #3F5E7A; }
 .st-mode-cheque          { color: #4A6B4C; }
@@ -754,6 +797,410 @@ button.btn {
         text-align: right;
     }
 
+    /* Registre à six colonnes (copropriétaires) : reg-wide place la cinquième
+       colonne en rangée 1, ce qui met l'adresse au-dessus de la date et fait
+       tomber les deux dans la même case de la grille. Ici la date d'inscription
+       prend la colonne de droite, l'adresse passe en méta sur toute la largeur. */
+    .reg-copros tbody td:nth-child(5) {
+        grid-column: 1 / -1;
+        grid-row: 4;
+        margin-top: 4px;
+        text-align: left;
+    }
+
+    .reg-copros tbody td:nth-child(6) {
+        grid-column: 2;
+        grid-row: 1;
+        text-align: right;
+    }
+
+    /* Registre à six colonnes (documents) : reg-wide suppose cinq colonnes et
+       placerait la portée en colonne de droite, ce qui fait chevaucher les
+       actions. Ici l'intitulé occupe le premier rang, la méta s'aligne dessous
+       et les actions retrouvent toute la largeur — les trois boutons ne
+       tiennent pas dans une colonne étroite. */
+    .reg-docs tbody tr { grid-template-columns: 1fr; }
+
+    /* grid-row: auto est indispensable : la règle générique place la dernière
+       cellule en rangée 1 pour la coller au montant, ce qui écarte les actions
+       de l'intitulé et les fait retomber à la ligne. */
+    .reg-docs tbody td {
+        grid-column: 1 / -1;
+        grid-row: auto;
+    }
+
+    .reg-docs tbody td:nth-child(2),
+    .reg-docs tbody td:nth-child(3) {
+        display: inline-block;
+        margin-right: 14px;
+        margin-top: 4px;
+    }
+
+    /* Ciblage explicite : .reg tbody td:last-child est plus spécifique (deux
+       classes contre une) et continuerait de coller les actions en rangée 1. */
+    .reg-docs tbody td:last-child {
+        grid-column: 1 / -1;
+        grid-row: auto;
+        margin-top: 8px;
+    }
+
+    .reg-docs .actions-ligne {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
     .reg tbody tr:hover td { background: none; }
     .reg tbody tr:hover { background: rgba(156, 59, 34, .05); }
+}
+
+
+/* --- Documents : types de publication ------------------------------------
+   Six types, une seule accent. Comme pour les lots, la nuance se dit dans
+   le mot (PV, reglement, attestation) ; une couleur de plus n'ajouterait rien
+   et l'ecran denaturerait le papier. Seul le PV d'AG, recit d'une decision,
+   garde la terre cuite. */
+
+.st-doc-pv_ag        { color: #9C3B22; }
+.st-doc-reglement    { color: #191713; }
+.st-doc-attestation  { color: #4A6B4C; }
+.st-doc-compte_rendu { color: #191713; }
+.st-doc-justificatif { color: #6E6758; }
+.st-doc-autre        { color: #6E6758; opacity: .6; }
+
+/* Portee : visible ou masque aux coproprietaires. */
+
+.etiq-oui { color: #4A6B4C; }
+.etiq-non { color: #6E6758; opacity: .6; }
+
+/* Actions de ligne. Le consultable et la visibilite sont des manipulations
+   reversibles : liens sobres. La suppression reste le seul bouton rouge de
+   l'ecran, parce qu'elle detruit un fichier et ne se rattrape pas. */
+
+.btn-discret {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid rgba(25, 23, 19, .22);
+    background: transparent;
+    color: #6E6758;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color .15s, color .15s, background-color .15s;
+}
+
+.btn-discret:hover {
+    border-color: rgba(25, 23, 19, .45);
+    color: #191713;
+    background: rgba(25, 23, 19, .04);
+}
+
+.btn-danger {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid rgba(156, 59, 34, .35);
+    background: transparent;
+    color: #9C3B22;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color .15s, background-color .15s;
+}
+
+.btn-danger:hover { background: rgba(156, 59, 34, .07); }
+
+.actions-ligne {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-end;
+    white-space: nowrap;
+}
+
+/* L'intitule est borné pour qu'il rende la largeur à la colonne des actions
+   plutôt que de la manger. */
+.reg .note-desc { max-width: 30rem; }
+
+/* La colonne des actions ne se replie pas sur un registre plein : des lignes
+   hautes de trois hauteurs cassent la lecture verticale. Sur un registre serré
+   (comptes, en colonne étroite) le repli est en revanche préférable à un
+   débordement hors cadre — c'est ce que fait reg-comptes plus bas. */
+.reg-comptes .actions-ligne {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.reg th.d,
+.reg td.d { white-space: nowrap; padding-left: 10px; }
+
+/* Une copropriete vaut un nom court ou la mention "toutes" : jamais les deux
+   lignes. Idem pour la portee, qui tient largement dans son carre. */
+.reg td.nowrap,
+.reg .nowrap { white-space: nowrap; }
+
+/* --- Comptes : rôles et formulaire latéral ------------------------------
+   Trois rôles, trois teintes déjà présentes dans la palette (terre cuite pour
+   l'administration, encre pour le syndic, vert pour le copropriétaire) : rien
+   de neuf à inventer, seulement le nommage du carré. */
+
+.st-role-admin        { color: #9C3B22; }
+.st-role-syndic       { color: #191713; }
+.st-role-proprietaire { color: #4A6B4C; }
+
+/* Pastille d'état du compte : un carré plein, même grammaire que les statuts. */
+.etat-actif   { color: #4A6B4C; }
+.etat-inactif { color: #6E6758; opacity: .65; }
+
+.etat-sans-fiche { color: #8A6A20; }
+
+/* Formulaire latéral de création/édition. Il reste collant au défilement :
+   sur un écran long, garder le formulaire sous les yeux évite de remonter. */
+.rail-form {
+    border: 1px solid rgba(25, 23, 19, .32);
+    background: #FAF8F3;
+    position: sticky;
+    top: 20px;
+}
+
+/* `.tete` aligne le titre et le libelle sur une meme ligne de base ; un lien
+   de retour n'a pas la meme hauteur que le titre et tombait a la ligne. */
+/* `.tete` ne prend son affichage en ligne que dans un `.reg` ; le rail n'en
+   est pas un, il faut donc le redonner ici, sinon le titre et le lien de
+   retour s'empilent. */
+.rail-form .tete {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    align-items: center;
+    border-bottom: 1px solid rgba(25, 23, 19, .32);
+}
+
+.rail-form .tete .lien-reg { flex-shrink: 0; }
+
+/* Même titre de registre que le tableau voisin : c'est le meme objet. */
+.rail-form .tete h2 {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -.01em;
+    color: #191713;
+}
+
+.rail-form form {
+    display: grid;
+    gap: 14px;
+    padding: 18px;
+}
+
+.rail-form .paire { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+.rail-form .aide { font-size: 11.5px; line-height: 1.5; color: #6E6758; }
+
+/* Le sous-titre du rail est un `.tete` sans filet : il se colle au bloc qui
+   le suit, un espacement en ligne serait du bruit. */
+.rail-form .legende-rail { padding: 12px 18px 0; margin: 0; }
+
+/* Precision de champ : "(optionnel)" n'est pas une obligation, donc pas la
+   couleur d'alerte, et il ne doit pas crier en capitales. */
+.rail-form .precision {
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    color: #6E6758;
+}
+
+/* Erreur générale : c'est le message qui annule tout le formulaire, il se
+   distingue donc des erreurs de champ, qui restent locales. */
+.msg-generale {
+    margin: 16px 18px 0;
+    padding: 10px 12px;
+    border: 1px solid rgba(156, 59, 34, .32);
+    background: rgba(156, 59, 34, .06);
+    font-size: 12.5px;
+    color: #9C3B22;
+}
+
+@media (max-width: 639.98px) {
+    .rail-form { position: static; }
+    .rail-form .paire { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Filtres de rôle : des onglets, pas des pastilles. L'actif se dit par le filet
+   d'encre, la même distinction que le reste du concept. */
+.filtres-role {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+}
+
+.filtres-role a {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #6E6758;
+    padding: 7px 10px;
+    border-bottom: 1px solid transparent;
+    transition: color .15s, border-color .15s;
+}
+
+.filtres-role a:hover { color: #191713; }
+
+.filtres-role a.actif {
+    color: #191713;
+    border-bottom-color: #9C3B22;
+}
+
+/* Le registre des comptes est un bloc de grille, pas un tableau libre : sans
+   cette largeur bornée, la colonne des actions (nowrap) pousse le tableau hors
+   du cadre et déborde sur la page. */
+.reg-comptes { min-width: 0; }
+
+.reg-comptes .barre-filtres {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.reg-comptes .recherche-instantanee {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.reg-comptes .recherche-instantanee .champ-reg { min-width: 12rem; }
+
+/* Deux colonnes : le registre des comptes d'un côté, le formulaire de l'autre.
+   La colonne du registre porte le poids, le formulaire reste un rail. */
+.grille-page {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+@media (max-width: 1023.98px) {
+    .grille-page { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* La barre de filtres du registre des comptes se pose sous les onglets de rôle
+   sur écran étroit, faute de place pour les deux sur une seule ligne. */
+@media (max-width: 639.98px) {
+    .reg-comptes .barre-filtres { display: grid; gap: 12px; }
+}
+
+/* Actions de ligne : la liste des comptes est un registre, pas une barre
+   d'outils. Les deux actions restent sobres, seule la couleur dit si l'effet
+   est favorable (réactiver) ou non (désactiver). */
+
+@media (max-width: 767.98px) {
+    .filtres-role { gap: 0; }
+}
+
+   Le formulaire est replie : au repos l'ecran reste une liste, on ne le
+   deploye que pour publier. Meme grammaire que le registre. */
+
+.zone-publication {
+    border: 1px solid rgba(25, 23, 19, .32);
+    background: #FAF8F3;
+}
+
+.zone-publication summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: #191713;
+}
+
+.zone-publication summary::-webkit-details-marker { display: none; }
+.zone-publication summary:hover { background: rgba(156, 59, 34, .05); }
+.zone-publication[open] summary { border-bottom: 1px solid rgba(25, 23, 19, .32); }
+.zone-publication[open] summary span { transform: rotate(180deg); }
+
+.form-publication {
+    display: grid;
+    gap: 16px;
+    padding: 18px;
+}
+
+.registre .label-reg { margin-bottom: 5px; }
+
+.registre .est-errone { border-color: #9C3B22; }
+
+.msg-erreur {
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: #9C3B22;
+}
+
+.obligatoire { color: #9C3B22; }
+
+.grille-champs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 16px;
+}
+
+.grille-champs .large-2 { grid-column: span 2; }
+.grille-champs .large-3 { grid-column: span 3; }
+
+.pied-publication {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(25, 23, 19, .14);
+}
+
+.case-cocher {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #6E6758;
+    cursor: pointer;
+}
+
+.case-cocher input { accent-color: #9C3B22; }
+
+.champ-fichier {
+    font-size: 12.5px;
+    color: #6E6758;
+}
+
+.champ-fichier::file-selector-button {
+    margin-right: 10px;
+    padding: 6px 12px;
+    border: 1px solid rgba(25, 23, 19, .22);
+    background: transparent;
+    color: #191713;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+@media (max-width: 767.98px) {
+    .grille-champs { grid-template-columns: minmax(0, 1fr); }
+    .grille-champs .large-2,
+    .grille-champs .large-3 { grid-column: span 1; }
 }

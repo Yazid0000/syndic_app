@@ -76,9 +76,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_once __DIR__ . '/includes/tailwind.php';
     require_once __DIR__ . '/includes/motion.php';
     require_once __DIR__ . '/includes/responsive.php';
+    require_once __DIR__ . '/includes/palette-papier.php';
     ?>
 </head>
-<body class="min-h-screen bg-slate-100 flex items-center justify-center p-4 text-slate-800 antialiased font-sans">
+<body class="papier min-h-screen bg-slate-100 flex items-center justify-center p-4 text-slate-800 antialiased font-sans">
     <div class="w-full max-w-4xl grid lg:grid-cols-5 bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden animate-page-in">
 
         <!-- Panneau de présentation : compact sous lg, pour que le formulaire
