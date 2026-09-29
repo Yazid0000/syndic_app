@@ -6,6 +6,7 @@ require_once __DIR__ . '/config/database.php';
 exigerRole(['ADMIN', 'SYNDIC']);
 
 $pageTitle = 'Documents & PV';
+$feuilleSurcouche = 'includes/registre.css';
 
 $erreurs = [];
 $saisie = [
@@ -221,7 +222,7 @@ try {
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="max-w-7xl mx-auto space-y-8">
+<div class="registre">
     <!-- Messages flash -->
     <?php require_once __DIR__ . '/includes/flash.php'; ?>
 
@@ -232,146 +233,127 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     <?php endif; ?>
 
-    <!-- En-tête -->
-    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+    <div class="entete-reg">
         <div>
-            <h2 class="text-2xl font-bold tracking-tight text-slate-900">Documents & PV</h2>
-            <p class="text-sm text-slate-500 mt-0.5">Publication des procès-verbaux, attestations et contrats consultables par les copropriétaires.</p>
+            <h2 class="titre-reg">Documents &amp; PV</h2>
+            <p class="sous-titre-reg">Publication des procès-verbaux, attestations et contrats consultables par les copropriétaires.</p>
         </div>
-        <div class="flex items-center gap-4 text-right">
-            <div>
-                <span class="text-xs text-slate-500 block">Au total</span>
-                <span class="text-xl font-bold text-slate-900 tabular-nums"><?= $stats['total'] ?></span>
+        <div class="chiffres-reg">
+            <div class="pos-compte">
+                <div class="caps">Au total</div>
+                <div class="v2"><?= (int)$stats['total'] ?></div>
             </div>
-            <div>
-                <span class="text-xs text-slate-500 block">Visibles côté propriétaire</span>
-                <span class="text-xl font-bold text-emerald-600 tabular-nums"><?= $stats['publies'] ?></span>
+            <div class="pos-compte">
+                <div class="caps">Visibles côté propriétaire</div>
+                <div class="v2"><?= (int)$stats['publies'] ?></div>
             </div>
         </div>
     </div>
 
     <!-- Publication d'un document -->
-    <details class="group bg-white rounded-lg border border-slate-200/70 shadow-sm overflow-hidden">
-        <summary class="cursor-pointer list-none flex items-center justify-between px-5 py-4 text-sm font-semibold text-slate-900 transition-colors duration-150 ease-out hover:bg-slate-50/80">
-            <span class="flex items-center gap-2">
-                <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                </svg>
-                Publier un document
-            </span>
-            <span class="text-xs font-medium text-slate-400 transition-transform duration-150 ease-out group-open:rotate-180" aria-hidden="true">&#9662;</span>
-        </summary>
+    <!-- Publication d'un document : repliee par defaut, meme largeur que le registre. -->
+    <details class="zone-publication">
+        <summary>Publier un document <span aria-hidden="true">▾</span></summary>
 
-        <form method="POST" action="documents.php" enctype="multipart/form-data" class="px-5 pb-5 pt-1 border-t border-slate-100 space-y-4">
+        <form method="POST" action="documents.php" enctype="multipart/form-data" class="form-publication">
             <input type="hidden" name="action" value="ajouter_document">
 
             <?php if (!empty($erreurs['general'])): ?>
                 <div class="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"><?= htmlspecialchars($erreurs['general']) ?></div>
             <?php endif; ?>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="md:col-span-2">
-                    <label for="doc-titre" class="block text-xs font-semibold text-slate-600 mb-1.5">Titre du document <span class="text-rose-500">*</span></label>
+            <div class="grille-champs">
+                <div class="large-2">
+                    <label for="doc-titre" class="label-reg">Titre du document <span class="obligatoire">*</span></label>
                     <input type="text" id="doc-titre" name="titre" maxlength="150" required value="<?= htmlspecialchars($saisie['titre']) ?>"
-                        class="w-full h-10 px-3 rounded-lg border <?= isset($erreurs['titre']) ? 'border-rose-300' : 'border-slate-300' ?> text-sm text-slate-700 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 transition-colors duration-150 ease-out">
+                        class="champ-reg w-full h-10 px-3 <?= isset($erreurs['titre']) ? 'est-errone' : '' ?>">
                     <?php if (isset($erreurs['titre'])): ?>
-                        <p class="mt-1 text-xs text-rose-600"><?= htmlspecialchars($erreurs['titre']) ?></p>
+                        <p class="msg-erreur"><?= htmlspecialchars($erreurs['titre']) ?></p>
                     <?php endif; ?>
                 </div>
 
                 <div>
-                    <label for="doc-type" class="block text-xs font-semibold text-slate-600 mb-1.5">Type <span class="text-rose-500">*</span></label>
-                    <select id="doc-type" name="type" class="w-full h-10 px-3 rounded-lg border <?= isset($erreurs['type']) ? 'border-rose-300' : 'border-slate-300' ?> text-sm text-slate-700 bg-white focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 transition-colors duration-150 ease-out">
+                    <label for="doc-type" class="label-reg">Type <span class="obligatoire">*</span></label>
+                    <select id="doc-type" name="type" class="champ-reg w-full h-10 px-3 <?= isset($erreurs['type']) ? 'est-errone' : '' ?>">
                         <?php foreach (typesDocument() as $cle => $info): ?>
                             <option value="<?= htmlspecialchars($cle) ?>" <?= $saisie['type'] === $cle ? 'selected' : '' ?>><?= htmlspecialchars($info['label']) ?></option>
                         <?php endforeach; ?>
                     </select>
                     <?php if (isset($erreurs['type'])): ?>
-                        <p class="mt-1 text-xs text-rose-600"><?= htmlspecialchars($erreurs['type']) ?></p>
+                        <p class="msg-erreur"><?= htmlspecialchars($erreurs['type']) ?></p>
                     <?php endif; ?>
                 </div>
 
                 <div>
-                    <label for="doc-immeuble" class="block text-xs font-semibold text-slate-600 mb-1.5">Copropriété</label>
-                    <select id="doc-immeuble" name="immeuble_id" class="w-full h-10 px-3 rounded-lg border <?= isset($erreurs['immeuble_id']) ? 'border-rose-300' : 'border-slate-300' ?> text-sm text-slate-700 bg-white focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 transition-colors duration-150 ease-out">
+                    <label for="doc-immeuble" class="label-reg">Copropriété</label>
+                    <select id="doc-immeuble" name="immeuble_id" class="champ-reg w-full h-10 px-3 <?= isset($erreurs['immeuble_id']) ? 'est-errone' : '' ?>">
                         <option value="">Toutes les copropriétés</option>
                         <?php foreach ($immeublesList as $immeuble): ?>
                             <option value="<?= (int) $immeuble['id'] ?>" <?= $saisie['immeuble_id'] === (string) $immeuble['id'] ? 'selected' : '' ?>><?= htmlspecialchars($immeuble['nom']) ?></option>
                         <?php endforeach; ?>
                     </select>
                     <?php if (isset($erreurs['immeuble_id'])): ?>
-                        <p class="mt-1 text-xs text-rose-600"><?= htmlspecialchars($erreurs['immeuble_id']) ?></p>
+                        <p class="msg-erreur"><?= htmlspecialchars($erreurs['immeuble_id']) ?></p>
                     <?php endif; ?>
                 </div>
 
                 <div>
-                    <label for="doc-date" class="block text-xs font-semibold text-slate-600 mb-1.5">Date du document <span class="text-rose-500">*</span></label>
+                    <label for="doc-date" class="label-reg">Date du document <span class="obligatoire">*</span></label>
                     <input type="date" id="doc-date" name="date_document" required value="<?= htmlspecialchars($saisie['date_document']) ?>"
-                        class="w-full h-10 px-3 rounded-lg border <?= isset($erreurs['date_document']) ? 'border-rose-300' : 'border-slate-300' ?> text-sm text-slate-700 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 transition-colors duration-150 ease-out">
+                        class="champ-reg w-full h-10 px-3 <?= isset($erreurs['date_document']) ? 'est-errone' : '' ?>">
                     <?php if (isset($erreurs['date_document'])): ?>
-                        <p class="mt-1 text-xs text-rose-600"><?= htmlspecialchars($erreurs['date_document']) ?></p>
+                        <p class="msg-erreur"><?= htmlspecialchars($erreurs['date_document']) ?></p>
                     <?php endif; ?>
                 </div>
 
                 <div>
-                    <label for="doc-fichier" class="block text-xs font-semibold text-slate-600 mb-1.5">Fichier (PDF, JPG ou PNG)</label>
-                    <input type="file" id="doc-fichier" name="fichier" accept=".pdf,.jpg,.jpeg,.png"
-                        class="w-full text-sm text-slate-600 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 transition-colors duration-150 ease-out">
+                    <label for="doc-fichier" class="label-reg">Fichier (PDF, JPG ou PNG)</label>
+                    <input type="file" id="doc-fichier" name="fichier" accept=".pdf,.jpg,.jpeg,.png" class="champ-fichier w-full">
                     <?php if (isset($erreurs['fichier'])): ?>
-                        <p class="mt-1 text-xs text-rose-600"><?= htmlspecialchars($erreurs['fichier']) ?></p>
+                        <p class="msg-erreur"><?= htmlspecialchars($erreurs['fichier']) ?></p>
                     <?php endif; ?>
                 </div>
 
-                <div class="md:col-span-3">
-                    <label for="doc-lien" class="block text-xs font-semibold text-slate-600 mb-1.5">Ou lien externe (drive, site de la mairie…)</label>
+                <div class="large-3">
+                    <label for="doc-lien" class="label-reg">Ou lien externe (drive, site de la mairie…)</label>
                     <input type="url" id="doc-lien" name="lien_externe" placeholder="https://" value="<?= htmlspecialchars($saisie['lien_externe']) ?>"
-                        class="w-full h-10 px-3 rounded-lg border <?= isset($erreurs['lien_externe']) ? 'border-rose-300' : 'border-slate-300' ?> text-sm text-slate-700 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 transition-colors duration-150 ease-out">
+                        class="champ-reg w-full h-10 px-3 <?= isset($erreurs['lien_externe']) ? 'est-errone' : '' ?>">
                     <?php if (isset($erreurs['lien_externe'])): ?>
-                        <p class="mt-1 text-xs text-rose-600"><?= htmlspecialchars($erreurs['lien_externe']) ?></p>
+                        <p class="msg-erreur"><?= htmlspecialchars($erreurs['lien_externe']) ?></p>
                     <?php endif; ?>
                 </div>
 
-                <div class="md:col-span-3">
-                    <label for="doc-description" class="block text-xs font-semibold text-slate-600 mb-1.5">Commentaire affiché aux propriétaires</label>
+                <div class="large-3">
+                    <label for="doc-description" class="label-reg">Commentaire affiché aux propriétaires</label>
                     <textarea id="doc-description" name="description" rows="2" maxlength="255"
-                        class="w-full px-3 py-2 rounded-lg border <?= isset($erreurs['description']) ? 'border-rose-300' : 'border-slate-300' ?> text-sm text-slate-700 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 transition-colors duration-150 ease-out"><?= htmlspecialchars($saisie['description']) ?></textarea>
+                        class="champ-reg w-full px-3 py-2 <?= isset($erreurs['description']) ? 'est-errone' : '' ?>"><?= htmlspecialchars($saisie['description']) ?></textarea>
                     <?php if (isset($erreurs['description'])): ?>
-                        <p class="mt-1 text-xs text-rose-600"><?= htmlspecialchars($erreurs['description']) ?></p>
+                        <p class="msg-erreur"><?= htmlspecialchars($erreurs['description']) ?></p>
                     <?php endif; ?>
                 </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <label class="flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
-                    <input type="checkbox" name="visible_proprietaires" value="1" <?= $saisie['visible_proprietaires'] === '1' ? 'checked' : '' ?>
-                        class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500/30 transition-colors duration-150 ease-out">
+            <div class="pied-publication">
+                <label class="case-cocher">
+                    <input type="checkbox" name="visible_proprietaires" value="1" <?= $saisie['visible_proprietaires'] === '1' ? 'checked' : '' ?>>
                     Visible depuis l'espace propriétaire
                 </label>
-                <button type="submit" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-sky-600 shadow-sm transition duration-150 ease-out hover:bg-sky-700 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-sky-500">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"/>
-                    </svg>
-                    Publier
-                </button>
+                <button type="submit" class="btn btn-fort">Publier</button>
             </div>
         </form>
     </details>
 
-    <!-- Barre de filtres et recherche -->
-    <div class="bg-white p-4 rounded-lg border border-slate-200/70 shadow-sm">
+    <!-- Barre de filtres -->
+    <div class="barre-filtres">
         <form method="GET" action="documents.php" class="recherche-instantanee flex flex-wrap items-center gap-3">
-            <select name="immeuble_id" aria-label="Filtrer par copropriété" onchange="this.form.submit()"
-                class="h-10 px-3 pr-8 rounded-lg border border-slate-300 text-sm text-slate-700 bg-white transition-colors duration-150 ease-out hover:border-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20">
+            <select name="immeuble_id" aria-label="Filtrer par copropriété" onchange="this.form.submit()" class="champ-reg h-10 px-3">
                 <option value="">Toutes les copropriétés</option>
                 <?php foreach ($immeublesList as $immeuble): ?>
-                    <option value="<?= (int) $immeuble['id'] ?>" <?= $filterImmeuble === (int) $immeuble['id'] ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($immeuble['nom']) ?>
-                    </option>
+                    <option value="<?= (int) $immeuble['id'] ?>" <?= $filterImmeuble === (int) $immeuble['id'] ? 'selected' : '' ?>><?= htmlspecialchars($immeuble['nom']) ?></option>
                 <?php endforeach; ?>
             </select>
 
-            <select name="type" aria-label="Filtrer par type" onchange="this.form.submit()"
-                class="h-10 px-3 pr-8 rounded-lg border border-slate-300 text-sm text-slate-700 bg-white transition-colors duration-150 ease-out hover:border-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20">
+            <select name="type" aria-label="Filtrer par type" onchange="this.form.submit()" class="champ-reg h-10 px-3">
                 <option value="">Tous les types</option>
                 <?php foreach (typesDocument() as $cle => $info): ?>
                     <option value="<?= htmlspecialchars($cle) ?>" <?= $filterType === $cle ? 'selected' : '' ?>><?= htmlspecialchars($info['label']) ?></option>
@@ -379,43 +361,40 @@ require_once __DIR__ . '/includes/header.php';
             </select>
 
             <input type="text" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="Rechercher un titre ou un commentaire…"
-                class="h-10 flex-1 min-w-[200px] px-3 rounded-lg border border-slate-300 text-sm text-slate-700 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 transition-colors duration-150 ease-out">
+                class="champ-reg h-10 flex-1 min-w-[200px] px-3">
 
-            <button type="submit" class="h-10 px-4 rounded-lg text-sm font-semibold text-slate-700 bg-slate-100 border border-slate-200 transition duration-150 ease-out hover:bg-slate-200 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95">
-                Rechercher
-            </button>
+            <button type="submit" class="btn">Rechercher</button>
 
             <?php if ($filterImmeuble > 0 || $filterType !== '' || $search !== ''): ?>
-                <a href="documents.php" class="h-10 inline-flex items-center px-3 rounded-lg text-xs font-semibold text-slate-500 border border-slate-200 transition duration-150 ease-out hover:text-slate-800 hover:border-slate-300 active:scale-95">
-                    Réinitialiser
-                </a>
+                <a href="documents.php" class="lien-reg h-10">Réinitialiser</a>
             <?php endif; ?>
         </form>
     </div>
 
     <!-- Liste des documents -->
-    <div class="bg-white rounded-lg border border-slate-200/70 shadow-sm overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-100">
-            <h3 class="text-sm font-semibold text-slate-900">Documents publiés</h3>
-            <p class="text-xs text-slate-500 mt-0.5"><?= count($documentsList) ?> document(s) correspondant aux critères</p>
+    <section class="reg reg-docs">
+        <div class="tete">
+            <h2>Documents publiés</h2>
+            <p class="note-reg"><?= count($documentsList) ?> document(s) correspondant aux critères</p>
         </div>
-
         <div class="overflow-x-auto">
-            <table class="w-full text-sm">
+            <table>
                 <thead>
-                    <tr class="bg-slate-50 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        <th class="py-3 px-6">Document</th>
-                        <th class="py-3 px-4 hidden sm:table-cell">Copropriété</th>
-                        <th class="py-3 px-4 hidden md:table-cell">Type</th>
-                        <th class="py-3 px-4">Date</th>
-                        <th class="py-3 px-4 hidden lg:table-cell">Portée</th>
-                        <th class="py-3 px-6 text-right">Actions</th>
+                    <tr>
+                        <th>Document</th>
+                        <th class="hidden sm:table-cell">Copropriété</th>
+                        <th class="hidden md:table-cell">Type</th>
+                        <th>Date</th>
+                        <th class="hidden lg:table-cell">Portée</th>
+                        <th class="d">Actions</th>
                     </tr>
                 </thead>
-                <tbody data-contenu-filtre class="divide-y divide-slate-100">
+                <!-- data-contenu-filtre : zone remplacee par recherche.php lors
+                     d'une frappe dans le champ q. A ne pas retirer. -->
+                <tbody data-contenu-filtre>
                     <?php if (!$baseDisponible): ?>
                         <tr>
-                            <td colspan="6" class="py-8 text-center text-slate-500">Base de données indisponible.</td>
+                            <td colspan="6">Base de données indisponible.</td>
                         </tr>
                     <?php elseif (empty($documentsList)): ?>
                         <?php
@@ -426,77 +405,56 @@ require_once __DIR__ . '/includes/header.php';
                         require __DIR__ . '/includes/etat-vide.php';
                         ?>
                     <?php else: ?>
-                        <?php foreach ($documentsList as $doc): ?>
-                            <?php $infoDoc = infosTypeDocument($doc['type']); ?>
-                            <tr class="group hover:bg-slate-50/80 transition-colors duration-150">
-                                <td class="py-3.5 px-6 border-l-2 border-transparent transition-colors duration-150 ease-out group-hover:border-sky-500/60">
-                                    <div class="font-semibold text-slate-900"><?= htmlspecialchars($doc['titre']) ?></div>
+                        <?php foreach ($documentsList as $doc):
+                            $infoDoc = infosTypeDocument((string) $doc['type']);
+                        ?>
+                            <tr>
+                                <td>
+                                    <p class="note-desc"><?= htmlspecialchars($doc['titre']) ?></p>
                                     <?php if (!empty($doc['description'])): ?>
-                                        <div class="text-xs text-slate-400 mt-0.5 italic"><?= htmlspecialchars($doc['description']) ?></div>
+                                        <span class="sous italic"><?= htmlspecialchars($doc['description']) ?></span>
                                     <?php endif; ?>
                                     <?php if (!empty($doc['auteur'])): ?>
-                                        <div class="text-xs text-slate-500 mt-0.5">Ajouté par <?= htmlspecialchars($doc['auteur']) ?></div>
+                                        <span class="sous">Ajouté par <?= htmlspecialchars($doc['auteur']) ?></span>
                                     <?php endif; ?>
                                 </td>
 
-                                <td class="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap hidden sm:table-cell">
+                                <td class="hidden sm:table-cell nowrap">
                                     <?= htmlspecialchars($doc['immeuble_nom'] ?? 'Toutes les copropriétés') ?>
                                 </td>
 
-                                <td class="py-3.5 px-4 whitespace-nowrap hidden md:table-cell">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border <?= $infoDoc['badge'] ?>">
-                                        <?= htmlspecialchars($infoDoc['label']) ?>
-                                    </span>
+                                <td class="hidden md:table-cell">
+                                    <span class="st st-doc-<?= htmlspecialchars($doc['type']) ?>"><s></s><?= htmlspecialchars($infoDoc['label']) ?></span>
                                 </td>
 
-                                <td class="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap tabular-nums">
-                                    <?= date('d/m/Y', strtotime($doc['date_document'])) ?>
-                                </td>
+                                <td class="mono"><?= date('d/m/Y', strtotime($doc['date_document'])) ?></td>
 
-                                <td class="py-3.5 px-4 whitespace-nowrap hidden lg:table-cell">
+                                <td class="hidden lg:table-cell">
                                     <?php if ((int) $doc['visible_proprietaires'] === 1): ?>
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border border-emerald-200 bg-emerald-50 text-emerald-700">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                            Visible aux propriétaires
-                                        </span>
+                                        <span class="st etiq-oui"><s></s>Visible aux propriétaires</span>
                                     <?php else: ?>
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200 bg-slate-100 text-slate-600">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                                            Masqué
-                                        </span>
+                                        <span class="st etiq-non"><s></s>Masqué</span>
                                     <?php endif; ?>
                                 </td>
 
-                                <td class="py-3.5 px-6">
-                                    <div class="flex items-center justify-end gap-2">
+                                <td class="d">
+                                    <div class="actions-ligne">
                                         <?php if (!empty($doc['fichier'])): ?>
-                                            <a href="<?= urlConsultationDocument($doc) ?>" target="_blank" rel="noopener"
-                                                class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sky-700 bg-sky-50 border border-sky-100 transition duration-150 ease-out hover:bg-sky-100 hover:shadow-md hover:-translate-y-0.5 active:scale-95">
-                                                Consulter
-                                            </a>
+                                            <a href="<?= urlConsultationDocument($doc) ?>" target="_blank" rel="noopener" class="lien-reg">Consulter</a>
                                         <?php elseif (!empty($doc['lien_externe'])): ?>
-                                            <a href="<?= htmlspecialchars($doc['lien_externe']) ?>" target="_blank" rel="noopener noreferrer"
-                                                class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sky-700 bg-sky-50 border border-sky-100 transition duration-150 ease-out hover:bg-sky-100 hover:shadow-md hover:-translate-y-0.5 active:scale-95">
-                                                Ouvrir le lien
-                                            </a>
+                                            <a href="<?= htmlspecialchars($doc['lien_externe']) ?>" target="_blank" rel="noopener noreferrer" class="lien-reg">Ouvrir le lien</a>
                                         <?php endif; ?>
 
                                         <form method="POST" action="documents.php" class="inline">
                                             <input type="hidden" name="action" value="basculer_visibilite">
                                             <input type="hidden" name="document_id" value="<?= (int) $doc['id'] ?>">
-                                            <button type="submit" title="Rendre visible ou masquer le document"
-                                                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 transition duration-150 ease-out hover:bg-slate-100 hover:shadow-md hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40">
-                                                Visibilité
-                                            </button>
+                                            <button type="submit" title="Rendre visible ou masquer le document" class="btn-discret">Visibilité</button>
                                         </form>
 
                                         <form method="POST" action="documents.php" class="inline" data-confirm-titre="Supprimer ce document" data-confirm-action="Supprimer" data-confirm="Le document et son fichier seront définitivement supprimés : cette action est irréversible.">
                                             <input type="hidden" name="action" value="supprimer_document">
                                             <input type="hidden" name="document_id" value="<?= (int) $doc['id'] ?>">
-                                            <button type="submit"
-                                                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-white border border-rose-100 transition duration-150 ease-out hover:bg-rose-50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/40">
-                                                Supprimer
-                                            </button>
+                                            <button type="submit" class="btn-danger">Supprimer</button>
                                         </form>
                                     </div>
                                 </td>
@@ -506,45 +464,41 @@ require_once __DIR__ . '/includes/header.php';
                 </tbody>
             </table>
         </div>
-    </div>
+    </section>
 
-    <!-- Justificatifs des dépenses (accès depuis l'onglet Documents du propriétaire) -->
+    <!-- Justificatifs des depenses (acces depuis l'onglet Documents du proprietaire) -->
     <?php if ($baseDisponible && !empty($depensesJustificatifs)): ?>
-        <div class="bg-white rounded-lg border border-slate-200/70 shadow-sm overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-100">
-                <h3 class="text-sm font-semibold text-slate-900">Justificatifs de dépenses</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Pièces jointes des factures, automatiquement visibles dans l'espace propriétaire.</p>
+        <section class="reg reg-large">
+            <div class="tete">
+                <h2>Justificatifs de dépenses</h2>
+                <p class="note-reg">Pièces jointes des factures, automatiquement visibles dans l'espace propriétaire.</p>
             </div>
-
             <div class="overflow-x-auto">
-                <table class="w-full text-sm">
+                <table>
                     <thead>
-                        <tr class="bg-slate-50 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                            <th class="py-3 px-6">Dépense</th>
-                            <th class="py-3 px-4">Copropriété</th>
-                            <th class="py-3 px-4">Date</th>
-                            <th class="py-3 px-6 text-right">Montant</th>
+                        <tr>
+                            <th>Dépense</th>
+                            <th>Copropriété</th>
+                            <th>Date</th>
+                            <th class="d">Montant</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100">
+                    <tbody>
                         <?php foreach ($depensesJustificatifs as $justificatif): ?>
-                            <tr class="group hover:bg-slate-50/80 transition-colors duration-150">
-                                <td class="py-3 px-6 border-l-2 border-transparent transition-colors duration-150 ease-out group-hover:border-sky-500/60">
-                                    <div class="font-medium text-slate-900"><?= htmlspecialchars($justificatif['titre']) ?></div>
-                                    <a href="<?= urlApp('document.php?depense_id=' . (int) $justificatif['id']) ?>" target="_blank" rel="noopener"
-                                        class="text-xs font-semibold text-sky-600 transition duration-150 ease-out hover:text-sky-800 active:scale-95 inline-block mt-0.5">
-                                        Ouvrir le justificatif
-                                    </a>
+                            <tr>
+                                <td>
+                                    <p class="note-desc"><?= htmlspecialchars($justificatif['titre']) ?></p>
+                                    <span class="sous"><a href="<?= urlApp('document.php?depense_id=' . (int) $justificatif['id']) ?>" target="_blank" rel="noopener" class="lien-reg">Ouvrir le justificatif</a></span>
                                 </td>
-                                <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap"><?= htmlspecialchars($justificatif['immeuble_nom'] ?? '—') ?></td>
-                                <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap tabular-nums"><?= date('d/m/Y', strtotime($justificatif['date_depense'])) ?></td>
-                                <td class="py-3 px-6 text-right whitespace-nowrap font-semibold text-slate-900 tabular-nums"><?= number_format($justificatif['montant'], 2, ',', ' ') ?> €</td>
+                                <td><?= htmlspecialchars($justificatif['immeuble_nom'] ?? '—') ?></td>
+                                <td class="mono"><?= date('d/m/Y', strtotime($justificatif['date_depense'])) ?></td>
+                                <td class="d mnt"><?= number_format($justificatif['montant'], 2, ',', ' ') ?> €</td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
-        </div>
+        </section>
     <?php endif; ?>
 </div>
 

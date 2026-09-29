@@ -2,6 +2,8 @@
 require_once __DIR__ . '/includes/auth.php';
 exigerRole(['ADMIN', 'SYNDIC']);
 $pageTitle = 'Appels de fonds';
+$feuilleSurcouche = 'includes/registre.css';
+
 require_once __DIR__ . '/config/database.php';
 
 $errors = [];
@@ -143,7 +145,7 @@ $statutConfig = [
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="max-w-7xl mx-auto space-y-8">
+<div class="registre">
     <!-- Message flash -->
     <?php require_once __DIR__ . '/includes/flash.php'; ?>
 
@@ -158,36 +160,32 @@ require_once __DIR__ . '/includes/header.php';
 
     <?php require_once __DIR__ . '/includes/erreur-bdd.php'; ?>
 
-    <!-- En-tête -->
-    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+    <!-- En-tête : comme sur les autres registres, le total descend en pied de
+         liste — il n'est ainsi montré qu'une fois. Ici on ne garde que le
+         volume, et le bouton prend la place qu'il avait contre lui. -->
+    <div class="entete-reg">
         <div>
-            <h2 class="text-2xl font-bold tracking-tight text-slate-900">Appels de Fonds & Cotisations</h2>
-            <p class="text-sm text-slate-500 mt-0.5">Génération automatique des appels de fonds au prorata des tantièmes et suivi des règlements.</p>
+            <h2 class="titre-reg">Appels de Fonds &amp; Cotisations</h2>
+            <p class="sous-titre-reg">Génération automatique au prorata des tantièmes et suivi des règlements.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-4">
-            <div class="text-right">
-                <span class="text-xs text-slate-500 block">Total des cotisations filtrées</span>
-                <span class="text-xl font-bold text-slate-900 tabular-nums"><?= number_format($totalMontantAppels ?? 0, 2, ',', ' ') ?> €</span>
+        <div class="chiffres-reg">
+            <div class="pos-compte">
+                <div class="caps">Appels affichés</div>
+                <div class="v2"><?= number_format(count($appelsFonds), 0, ',', ' ') ?></div>
             </div>
-            <p class="text-xs text-slate-500">Total : <span class="text-sm font-semibold tabular-nums text-slate-900"><?= count($appelsFonds) ?></span> appel(s)</p>
-            <a href="<?= $lienAjout ?>" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold text-white bg-sky-600 shadow-sm transition duration-150 ease-out hover:bg-sky-700 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-sky-500">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                </svg>
-                Nouvel appel de fonds
-            </a>
+            <a href="<?= $lienAjout ?>" class="btn btn-fort">Nouvel appel de fonds</a>
         </div>
     </div>
 
     <!-- Barre de filtrage & recherche -->
-    <div class="bg-white p-4 rounded-lg border border-slate-200/70 shadow-sm">
+    <div class="barre-filtres">
         <form method="GET" action="appels-fonds.php" class="recherche-instantanee flex flex-wrap items-center gap-3">
             <!-- Filtre immeuble -->
             <select
                 name="immeuble_id"
                 aria-label="Filtrer par immeuble"
                 onchange="this.form.submit()"
-                class="h-10 px-3 pr-8 rounded-lg border border-slate-300 text-sm text-slate-700 bg-white transition-colors duration-150 ease-out hover:border-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                class="champ-reg h-10 px-3 pr-8 rounded-lg border text-sm text-slate-700 bg-white transition-colors duration-150 ease-out hover:border-slate-400 focus:outline-none"
             >
                 <option value="">Tous les immeubles</option>
                 <?php foreach ($immeublesList as $imm): ?>
@@ -202,7 +200,7 @@ require_once __DIR__ . '/includes/header.php';
                 name="statut"
                 aria-label="Filtrer par statut"
                 onchange="this.form.submit()"
-                class="h-10 px-3 pr-8 rounded-lg border border-slate-300 text-sm text-slate-700 bg-white transition-colors duration-150 ease-out hover:border-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                class="champ-reg h-10 px-3 pr-8 rounded-lg border text-sm text-slate-700 bg-white transition-colors duration-150 ease-out hover:border-slate-400 focus:outline-none"
             >
                 <option value="">Tous les statuts</option>
                 <?php foreach ($statutConfig as $sKey => $sData): ?>
@@ -225,37 +223,40 @@ require_once __DIR__ . '/includes/header.php';
                     aria-label="Rechercher un appel de fonds"
                     value="<?= htmlspecialchars($search) ?>"
                     placeholder="Titre, copropriétaire, email..."
-                    class="h-10 w-full pl-9 pr-3.5 rounded-lg border border-slate-300 text-sm placeholder-slate-400 transition-colors duration-150 ease-out hover:border-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                    class="champ-reg h-10 w-full pl-9 pr-3.5 rounded-lg border text-sm placeholder-slate-400 transition-colors duration-150 ease-out hover:border-slate-400 focus:outline-none"
                 >
             </div>
 
-            <button type="submit" class="h-10 px-3.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm font-medium transition duration-150 ease-out hover:bg-slate-50 hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40">
+            <button type="submit" class="btn h-10 px-3.5 text-sm">
                 Filtrer
             </button>
             <?php if ($filterImmeuble || $filterStatut !== '' || $search !== ''): ?>
-                <a href="appels-fonds.php" class="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-slate-600 transition duration-150 ease-out hover:bg-slate-50 hover:text-slate-900 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                    Réinitialiser
-                </a>
+                <a href="appels-fonds.php" class="raz-filtre">Réinitialiser</a>
             <?php endif; ?>
         </form>
     </div>
 
-    <div class="bg-white rounded-lg border border-slate-100 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-50 text-slate-500 text-xs font-semibold uppercase tracking-wider border-b border-slate-200">
-                    <tr>
-                        <th class="py-3 px-6 border-l-2 border-transparent">Titre / Immeuble</th>
-                        <th class="py-3 px-6 hidden sm:table-cell">Copropriétaire</th>
-                        <th class="py-3 px-4">Échéance</th>
-                        <th class="py-3 px-4 text-center">Statut</th>
-                        <th class="py-3 px-6 text-right">Montant dû</th>
-                    </tr>
-                </thead>
-                <tbody data-contenu-filtre class="divide-y divide-slate-100 text-slate-700">
+    <!-- Registre à cinq colonnes, comme celui des paiements : sous 640px la
+         ligne se recompose (intitulé + montant, puis copropriétaire, puis
+         échéance + statut) au lieu de défiler horizontalement. -->
+    <section class="reg reg-wide">
+        <div class="tete">
+            <h2>Appels de fonds</h2>
+            <a href="<?= $lienAjout ?>" class="lien-reg">Générer <span aria-hidden="true">&rarr;</span></a>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Titre / Immeuble</th>
+                    <th>Copropriétaire</th>
+                    <th>Échéance</th>
+                    <th>Statut</th>
+                    <th class="d">Montant dû</th>
+                </tr>
+            </thead>
+            <!-- data-contenu-filtre : zone remplacée par recherche.php lors d'une
+                 frappe dans le champ q. À ne pas retirer. -->
+            <tbody data-contenu-filtre>
                     <?php if (empty($appelsFonds)): ?>
                         <?php
                         $etatVideTitre = 'Aucun appel de fonds trouvé';
@@ -268,44 +269,42 @@ require_once __DIR__ . '/includes/header.php';
                         require __DIR__ . '/includes/etat-vide.php';
                         ?>
                     <?php else: ?>
-                        <?php foreach ($appelsFonds as $appel): 
-                            $badge = $statutConfig[$appel['statut']] ?? ['label' => $appel['statut'], 'badge' => 'bg-slate-100 text-slate-600 border-slate-200'];
-                        ?>
-                            <tr class="group hover:bg-slate-50/80 transition-colors duration-150">
+                        <?php foreach ($appelsFonds as $appel): ?>
+                            <tr>
                                 <!-- Titre & Immeuble -->
-                                <td class="py-3.5 px-6 border-l-2 border-transparent transition-colors duration-150 ease-out group-hover:border-sky-500/60">
-                                    <div class="font-semibold text-slate-900"><?= htmlspecialchars($appel['titre']) ?></div>
-                                    <div class="text-xs text-slate-500 mt-0.5">
-                                        <?= htmlspecialchars($appel['imm_nom'] ?? 'Général') ?>
-                                    </div>
+                                <td>
+                                    <?= htmlspecialchars($appel['titre']) ?>
+                                    <span class="sous"><?= htmlspecialchars($appel['imm_nom'] ?? 'Général') ?></span>
                                     <?php if (!empty($appel['description'])): ?>
-                                        <p class="text-xs text-slate-400 mt-1 italic"><?= htmlspecialchars($appel['description']) ?></p>
+                                        <span class="sous italic"><?= htmlspecialchars($appel['description']) ?></span>
                                     <?php endif; ?>
                                 </td>
 
                                 <!-- Copropriétaire -->
-                                <td class="py-3.5 px-6 whitespace-nowrap hidden sm:table-cell">
-                                    <div class="font-medium text-slate-900 text-xs">
-                                        <?= htmlspecialchars($appel['copro_nom'] . ' ' . $appel['copro_prenom']) ?>
-                                    </div>
-                                    <span class="text-xs text-slate-400"><?= htmlspecialchars($appel['copro_email']) ?></span>
+                                <td>
+                                    <?= htmlspecialchars($appel['copro_nom'] . ' ' . $appel['copro_prenom']) ?>
+                                    <span class="sous"><?= htmlspecialchars($appel['copro_email']) ?></span>
                                 </td>
 
-                                <!-- Date Échéance -->
-                                <td class="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap tabular-nums">
-                                    <div><?= date('d/m/Y', strtotime($appel['date_echeance'])) ?></div>
-                                    <span class="text-xs text-slate-400">Émis le <?= date('d/m/Y', strtotime($appel['date_emission'])) ?></span>
+                                <!-- Échéance : l'émission est conservée en sous-ligne,
+                                     elle ne figure dans aucune autre colonne. -->
+                                <td class="mono">
+                                    <?= date('d/m/Y', strtotime($appel['date_echeance'])) ?>
+                                    <span class="sous">Émis le <?= date('d/m/Y', strtotime($appel['date_emission'])) ?></span>
                                 </td>
 
-                                <!-- Statut avec sélecteur de changement direct -->
-                                <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                                <!-- Statut : le <select> reprend la grammaire des statuts
+                                     statiques (carré + mot). C'est la seule cellule de la
+                                     page qui reste modifiable sur place. -->
+                                <td>
                                     <form method="POST" action="appels-fonds.php<?= $filterImmeuble ? '?immeuble_id=' . $filterImmeuble : '' ?>" class="inline-block">
                                         <input type="hidden" name="action" value="changer_statut">
                                         <input type="hidden" name="appel_id" value="<?= (int)$appel['id'] ?>">
                                         <select 
                                             name="statut" 
                                             onchange="this.form.submit()"
-                                            class="text-xs font-semibold rounded-full px-2.5 py-1 border cursor-pointer transition duration-150 ease-out hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-500/20 <?= $badge['badge'] ?>"
+                                            class="st-select st-<?= htmlspecialchars($appel['statut']) ?>"
+                                            aria-label="Statut de l'appel « <?= htmlspecialchars($appel['titre']) ?> »"
                                         >
                                             <?php foreach ($statutConfig as $sKey => $sData): ?>
                                                 <option value="<?= htmlspecialchars($sKey) ?>" <?= $appel['statut'] === $sKey ? 'selected' : '' ?>>
@@ -317,16 +316,17 @@ require_once __DIR__ . '/includes/header.php';
                                 </td>
 
                                 <!-- Montant dû -->
-                                <td class="py-3.5 px-6 text-right whitespace-nowrap tabular-nums">
-                                    <span class="font-bold text-slate-900 text-sm"><?= number_format($appel['montant'], 2, ',', ' ') ?> €</span>
-                                </td>
+                                <td class="d mnt"><?= number_format($appel['montant'], 2, ',', ' ') ?> €</td>
                             </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </tbody>
             </table>
+            <div class="solde">
+            <span class="caps">Cotisations affichées</span>
+            <span class="v"><?= number_format($totalMontantAppels ?? 0, 2, ',', ' ') ?> €</span>
         </div>
-    </div>
+    </section>
 </div>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

@@ -5,6 +5,7 @@ require_once __DIR__ . '/config/database.php';
 exigerRole(['ADMIN', 'SYNDIC']);
 
 $pageTitle = 'Réclamations';
+$feuilleSurcouche = 'includes/registre.css';
 
 // Les filtres GET sont conservés lors du renvoi après traitement (PRG)
 $queryString = (string) ($_SERVER['QUERY_STRING'] ?? '');
@@ -137,7 +138,7 @@ try {
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="max-w-7xl mx-auto space-y-8">
+<div class="registre">
     <?php require_once __DIR__ . '/includes/flash.php'; ?>
 
     <?php if (!$baseDisponible): ?>
@@ -147,38 +148,40 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     <?php endif; ?>
 
-    <!-- En-tête et compteurs -->
-    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+    <div class="entete-reg">
         <div>
-            <h2 class="text-2xl font-bold tracking-tight text-slate-900">Réclamations & demandes</h2>
-            <p class="text-sm text-slate-500 mt-0.5">Tickets ouverts depuis l'espace copropriétaire : statut et réponse transmis en temps réel.</p>
+            <h2 class="titre-reg">Réclamations &amp; demandes</h2>
+            <p class="sous-titre-reg">Tickets ouverts depuis l'espace copropriétaire : statut et réponse transmis en temps réel.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-            <div class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-center shadow-sm">
-                <span class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400">À traiter</span>
-                <span class="text-lg font-bold text-sky-600 tabular-nums"><?= $stats['nouvelles'] ?></span>
-            </div>
-            <div class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-center shadow-sm">
-                <span class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400">En cours</span>
-                <span class="text-lg font-bold text-amber-600 tabular-nums"><?= $stats['en_cours'] ?></span>
-            </div>
-            <div class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-center shadow-sm">
-                <span class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400">Clôturées</span>
-                <span class="text-lg font-bold text-emerald-600 tabular-nums"><?= $stats['soldees'] ?></span>
-            </div>
-            <div class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-center shadow-sm">
-                <span class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400">Au total</span>
-                <span class="text-lg font-bold text-slate-900 tabular-nums"><?= $stats['total'] ?></span>
-            </div>
+    </div>
+
+    <!-- Les quatre compteurs sont la seule bande de situation du projet :
+         à traiter, en cours, clôturées, au total. -->
+    <div class="situation">
+        <div class="pos">
+            <div class="caps">À traiter</div>
+            <div class="v"><?= (int)$stats['nouvelles'] ?></div>
+        </div>
+        <div class="pos">
+            <div class="caps">En cours</div>
+            <div class="v"><?= (int)$stats['en_cours'] ?></div>
+        </div>
+        <div class="pos">
+            <div class="caps">Clôturées</div>
+            <div class="v"><?= (int)$stats['soldees'] ?></div>
+        </div>
+        <div class="pos">
+            <div class="caps">Au total</div>
+            <div class="v"><?= (int)$stats['total'] ?></div>
         </div>
     </div>
 
 
     <!-- Barre de filtres et recherche -->
-    <div class="bg-white p-4 rounded-lg border border-slate-200/70 shadow-sm">
+    <div class="barre-filtres">
         <form method="GET" action="reclamations.php" class="recherche-instantanee flex flex-wrap items-center gap-3">
             <select name="statut" aria-label="Filtrer par statut" onchange="this.form.submit()"
-                class="h-10 px-3 pr-8 rounded-lg border border-slate-300 text-sm text-slate-700 bg-white transition-colors duration-150 ease-out hover:border-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20">
+                class="champ-reg h-10 px-3 pr-8 rounded-lg border text-sm text-slate-700 bg-white transition-colors duration-150 ease-out hover:border-slate-400 focus:outline-none">
                 <option value="">Tous les statuts</option>
                 <?php foreach (statutsReclamation() as $cle => $infos): ?>
                     <option value="<?= htmlspecialchars($cle) ?>" <?= $filterStatut === $cle ? 'selected' : '' ?>><?= htmlspecialchars($infos['label']) ?></option>
@@ -186,7 +189,7 @@ require_once __DIR__ . '/includes/header.php';
             </select>
 
             <select name="immeuble_id" aria-label="Filtrer par copropriété" onchange="this.form.submit()"
-                class="h-10 px-3 pr-8 rounded-lg border border-slate-300 text-sm text-slate-700 bg-white transition-colors duration-150 ease-out hover:border-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20">
+                class="champ-reg h-10 px-3 pr-8 rounded-lg border text-sm text-slate-700 bg-white transition-colors duration-150 ease-out hover:border-slate-400 focus:outline-none">
                 <option value="">Toutes les copropriétés</option>
                 <?php foreach ($immeublesList as $immeuble): ?>
                     <option value="<?= (int) $immeuble['id'] ?>" <?= $filterImmeuble === (int) $immeuble['id'] ? 'selected' : '' ?>><?= htmlspecialchars($immeuble['nom']) ?></option>
@@ -194,34 +197,36 @@ require_once __DIR__ . '/includes/header.php';
             </select>
 
             <input type="text" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="Rechercher un copropriétaire ou un terme…"
-                class="h-10 flex-1 min-w-[220px] px-3 rounded-lg border border-slate-300 text-sm text-slate-700 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 transition-colors duration-150 ease-out">
+                class="champ-reg h-10 flex-1 min-w-[220px] px-3 rounded-lg border text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none transition-colors duration-150 ease-out">
 
-            <button type="submit" class="h-10 px-4 rounded-lg text-sm font-semibold text-slate-700 bg-slate-100 border border-slate-200 transition duration-150 ease-out hover:bg-slate-200 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95">
+            <button type="submit" class="btn h-10 px-4 text-sm">
                 Rechercher
             </button>
 
             <?php if ($filterStatut !== '' || $filterImmeuble > 0 || $search !== ''): ?>
-                <a href="reclamations.php" class="h-10 inline-flex items-center px-3 rounded-lg text-xs font-semibold text-slate-500 border border-slate-200 transition duration-150 ease-out hover:text-slate-800 hover:border-slate-300 active:scale-95">
-                    Réinitialiser
-                </a>
+                <a href="reclamations.php" class="raz-filtre">Réinitialiser</a>
             <?php endif; ?>
         </form>
     </div>
 
-    <!-- Liste des demandes -->
-    <div class="bg-white rounded-lg border border-slate-200/70 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-50/80 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
-                    <tr>
-                        <th class="py-3.5 px-6">Demande</th>
-                        <th class="py-3.5 px-4 hidden sm:table-cell">Copropriétaire</th>
-                        <th class="py-3.5 px-4 hidden md:table-cell">Bien concerné</th>
-                        <th class="py-3.5 px-4">Statut</th>
-                        <th class="py-3.5 px-6 text-right">Traitement</th>
-                    </tr>
-                </thead>
-                <tbody data-contenu-filtre class="divide-y divide-slate-100">
+    <!-- Registre à cinq colonnes. -->
+    <section class="reg reg-wide">
+        <div class="tete">
+            <h2>Demandes</h2>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Demande</th>
+                    <th>Copropriétaire</th>
+                    <th>Bien concerné</th>
+                    <th>Statut</th>
+                    <th>Traitement</th>
+                </tr>
+            </thead>
+            <!-- data-contenu-filtre : zone remplacee par recherche.php lors d'une
+                 frappe dans le champ q. A ne pas retirer. -->
+            <tbody data-contenu-filtre>
                     <?php if (empty($reclamations)): ?>
                         <?php
                         $filtresActifs = $filterStatut !== '' || $filterImmeuble > 0 || $search !== '';
@@ -239,50 +244,45 @@ require_once __DIR__ . '/includes/header.php';
                     <?php else: ?>
                         <?php foreach ($reclamations as $reclamation):
                             $typeRe    = infosTypeDemande((string) $reclamation['type_demande']);
-                            $statutRe  = infosStatutReclamation((string) $reclamation['statut']);
                             $demandeur = trim(($reclamation['coproprietaire_prenom'] ?? '') . ' ' . ($reclamation['coproprietaire_nom'] ?? ''));
                         ?>
-                            <tr class="align-top hover:bg-slate-50/80 transition-colors duration-150 ease-out">
-                                <td class="py-4 px-6">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border <?= $typeRe['badge'] ?>">
-                                        <?= htmlspecialchars($typeRe['label']) ?>
-                                    </span>
-                                    <p class="text-sm text-slate-700 mt-2 max-w-xl"><?= nl2br(htmlspecialchars(mb_strimwidth($reclamation['description'], 0, 200, '…'))) ?></p>
-                                    <span class="block text-[11px] text-slate-400 mt-1.5">Déposée le <?= date('d/m/Y', strtotime($reclamation['date_creation'])) ?> à <?= date('H:i', strtotime($reclamation['date_creation'])) ?></span>
+                            <tr>
+                                <td>
+                                    <span class="st st-dmd-<?= htmlspecialchars($reclamation['type_demande']) ?>"><s></s><?= htmlspecialchars($typeRe['label']) ?></span>
+                                    <p class="note-desc"><?= nl2br(htmlspecialchars(mb_strimwidth($reclamation['description'], 0, 200, '…'))) ?></p>
+                                    <span class="sous">Déposée le <?= date('d/m/Y', strtotime($reclamation['date_creation'])) ?> à <?= date('H:i', strtotime($reclamation['date_creation'])) ?></span>
                                 </td>
-                                <td class="py-4 px-4 whitespace-nowrap hidden sm:table-cell">
-                                    <span class="block font-semibold text-slate-800 text-xs"><?= htmlspecialchars($demandeur !== '' ? $demandeur : 'Copropriétaire supprimé') ?></span>
-                                    <span class="block text-[11px] text-slate-400 mt-0.5"><?= htmlspecialchars($reclamation['coproprietaire_email'] ?? '—') ?></span>
+                                <td>
+                                    <?= htmlspecialchars($demandeur !== '' ? $demandeur : 'Copropriétaire supprimé') ?>
+                                    <span class="sous"><?= htmlspecialchars($reclamation['coproprietaire_email'] ?? '—') ?></span>
                                 </td>
-                                <td class="py-4 px-4 text-xs text-slate-600 whitespace-nowrap hidden md:table-cell">
-                                    <?= $reclamation['lot_numero'] !== null ? 'Lot ' . htmlspecialchars($reclamation['lot_numero']) : 'Parties communes' ?>
-                                    <span class="block text-[11px] text-slate-400 mt-0.5"><?= htmlspecialchars($reclamation['immeuble_nom'] ?? '—') ?></span>
+                                <td>
+                                    <?= $reclamation['lot_numero'] !== null ? htmlspecialchars((string) $reclamation['lot_numero']) : 'Parties communes' ?>
+                                    <span class="sous"><?= htmlspecialchars($reclamation['immeuble_nom'] ?? '—') ?></span>
                                 </td>
-                                <td class="py-4 px-4 whitespace-nowrap">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border <?= $statutRe['badge'] ?>">
-                                        <?= htmlspecialchars($statutRe['label']) ?>
-                                    </span>
+                                <td>
+                                    <span class="st st-statut-<?= htmlspecialchars($reclamation['statut']) ?>"><s></s><?= htmlspecialchars(infosStatutReclamation((string) $reclamation['statut'])['label']) ?></span>
                                     <?php if (!empty($reclamation['date_traitement'])): ?>
-                                        <span class="block text-[11px] text-slate-400 mt-1">le <?= date('d/m/Y', strtotime($reclamation['date_traitement'])) ?></span>
+                                        <span class="sous">le <?= date('d/m/Y', strtotime($reclamation['date_traitement'])) ?></span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="py-4 px-6 text-right">
-                                    <details class="inline-block w-full max-w-[260px] text-left">
-                                        <summary class="cursor-pointer list-none inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold text-sky-700 bg-sky-50 border border-sky-100 transition duration-150 ease-out hover:bg-sky-100 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 [&::-webkit-details-marker]:hidden">
+                                <td>
+                                    <details class="zone-traitement">
+                                        <summary>
                                             <?= $reclamation['reponse'] !== null || $reclamation['statut'] !== 'nouvelle' ? 'Modifier le traitement' : 'Traiter' ?>
                                         </summary>
-                                        <form method="POST" action="<?= htmlspecialchars($urlCourante) ?>" class="mt-3 p-3.5 rounded-lg border border-slate-200 bg-slate-50/80 space-y-2.5">
+                                        <form method="POST" action="<?= htmlspecialchars($urlCourante) ?>" class="form-traitement">
                                             <input type="hidden" name="action" value="traiter">
                                             <input type="hidden" name="reclamation_id" value="<?= (int) $reclamation['id'] ?>">
 
                                             <div>
-                                                <span class="block text-[11px] font-semibold text-slate-500 mb-1">Demande complète</span>
-                                                <p class="max-h-32 overflow-y-auto text-[11px] leading-relaxed text-slate-600 whitespace-pre-line border border-slate-200 rounded-lg bg-white px-2.5 py-2"><?= htmlspecialchars($reclamation['description']) ?></p>
+                                                <span class="label-reg">Demande complète</span>
+                                                <p class="zone-lecture"><?= htmlspecialchars($reclamation['description']) ?></p>
                                             </div>
 
                                             <div>
-                                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Statut</label>
-                                                <select name="statut" class="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-xs text-slate-700 bg-white focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 transition-colors duration-150 ease-out">
+                                                <label class="label-reg" for="statut-<?= (int) $reclamation['id'] ?>">Statut</label>
+                                                <select id="statut-<?= (int) $reclamation['id'] ?>" name="statut" class="champ-reg w-full h-9 px-2.5 text-xs">
                                                     <?php foreach (statutsReclamation() as $cle => $infosStatut): ?>
                                                         <option value="<?= htmlspecialchars($cle) ?>" <?= $reclamation['statut'] === $cle ? 'selected' : '' ?>><?= htmlspecialchars($infosStatut['label']) ?></option>
                                                     <?php endforeach; ?>
@@ -290,12 +290,12 @@ require_once __DIR__ . '/includes/header.php';
                                             </div>
 
                                             <div>
-                                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Réponse au copropriétaire</label>
-                                                <textarea name="reponse" rows="3" maxlength="4000" placeholder="Intervention programmée, devis en cours, demande classée sans suite…"
-                                                    class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs text-slate-700 placeholder:text-slate-400 bg-white focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 transition-colors duration-150 ease-out"><?= htmlspecialchars($reclamation['reponse'] ?? '') ?></textarea>
+                                                <label class="label-reg" for="reponse-<?= (int) $reclamation['id'] ?>">Réponse au copropriétaire</label>
+                                                <textarea id="reponse-<?= (int) $reclamation['id'] ?>" name="reponse" rows="3" maxlength="4000" placeholder="Intervention programmée, devis en cours, demande classée sans suite…"
+                                                    class="champ-reg w-full px-2.5 py-2 text-xs"><?= htmlspecialchars($reclamation['reponse'] ?? '') ?></textarea>
                                             </div>
 
-                                            <button type="submit" class="w-full h-9 rounded-lg text-xs font-semibold text-white bg-sky-600 transition duration-150 ease-out hover:bg-sky-700 hover:shadow-md active:scale-95">
+                                            <button type="submit" class="btn btn-fort w-full h-9 text-xs">
                                                 Enregistrer
                                             </button>
                                         </form>
@@ -306,8 +306,7 @@ require_once __DIR__ . '/includes/header.php';
                     <?php endif; ?>
                 </tbody>
             </table>
-        </div>
-    </div>
+    </section>
 </div>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

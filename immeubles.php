@@ -2,6 +2,7 @@
 require_once __DIR__ . '/includes/auth.php';
 exigerRole(['ADMIN', 'SYNDIC']);
 $pageTitle = 'Immeubles';
+$feuilleSurcouche = 'includes/registre.css';
 require_once __DIR__ . '/config/database.php';
 
 $immeubles = [];
@@ -40,49 +41,43 @@ try {
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="max-w-7xl mx-auto space-y-8">
+<div class="registre">
     <!-- Message flash -->
     <?php require_once __DIR__ . '/includes/flash.php'; ?>
 
     <?php require_once __DIR__ . '/includes/erreur-bdd.php'; ?>
 
-    <!-- En-tête de section -->
-    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+    <div class="entete-reg">
         <div>
-            <h2 class="text-2xl font-bold tracking-tight text-slate-900">Gestion des Immeubles</h2>
-            <p class="text-sm text-slate-500 mt-0.5">Administrez le parc immobilier de copropriété sous gestion.</p>
+            <h2 class="titre-reg">Gestion des Immeubles</h2>
+            <p class="sous-titre-reg">Administrez le parc immobilier de copropriété sous gestion.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-            <p class="text-xs text-slate-500">Total : <span class="text-sm font-semibold tabular-nums text-slate-900"><?= count($immeubles) ?></span> immeuble(s)</p>
-            <a href="ajouter-immeuble.php" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold text-white bg-sky-600 shadow-sm transition duration-150 ease-out hover:bg-sky-700 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-sky-500">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                </svg>
-                Nouvel immeuble
-            </a>
+        <div class="chiffres-reg">
+            <div class="pos-compte">
+                <div class="caps">Immeubles affichés</div>
+                <div class="v2"><?= number_format(count($immeubles), 0, ',', ' ') ?></div>
+            </div>
+            <a href="ajouter-immeuble.php" class="btn btn-fort">Nouvel immeuble</a>
         </div>
     </div>
 
-    <div class="bg-white rounded-lg border border-slate-100 shadow-sm overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-            <div>
-                <h3 class="font-semibold text-slate-900">Parc des copropriétés</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Liste des résidences et caractéristiques</p>
-            </div>
+    <section class="reg reg-wide">
+        <div class="tete">
+            <h2>Parc des copropriétés</h2>
         </div>
 
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-50 text-slate-500 text-xs font-semibold uppercase tracking-wider border-b border-slate-200">
-                    <tr>
-                        <th class="py-3 px-6 border-l-2 border-transparent">Immeuble</th>
-                        <th class="py-3 px-6 hidden sm:table-cell">Adresse</th>
-                        <th class="py-3 px-4 text-center hidden md:table-cell">Étages</th>
-                        <th class="py-3 px-4 text-center">Lots</th>
-                        <th class="py-3 px-6 text-right">Actions</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 text-slate-700">
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Immeuble</th>
+                    <th>Adresse</th>
+                    <th>Étages</th>
+                    <th>Lots</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
                     <?php if (empty($immeubles)): ?>
                         <?php
                         $etatVideTitre = 'Aucun immeuble enregistré';
@@ -96,60 +91,35 @@ require_once __DIR__ . '/includes/header.php';
                         ?>
                     <?php else: ?>
                         <?php foreach ($immeubles as $imm): ?>
-                            <tr class="group hover:bg-slate-50/80 transition-colors duration-150">
+                            <tr>
                                 <!-- Immeuble -->
-                                <td class="py-3.5 px-6 whitespace-nowrap border-l-2 border-transparent transition-colors duration-150 ease-out group-hover:border-sky-500/60">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-9 h-9 rounded-lg bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center font-bold text-xs">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                                            </svg>
-                                        </div>
-                                        <div>
-                                            <span class="font-semibold text-slate-900 block"><?= htmlspecialchars($imm['nom']) ?></span>
-                                            <span class="text-xs text-slate-400">Réf. #<?= (int)$imm['id'] ?></span>
-                                        </div>
-                                    </div>
+                                <td>
+                                    <?= htmlspecialchars($imm['nom']) ?>
+                                    <span class="ref mono">Réf. #<?= (int)$imm['id'] ?></span>
                                 </td>
 
                                 <!-- Adresse -->
-                                <td class="py-3.5 px-6 text-slate-600 text-xs hidden sm:table-cell">
-                                    <div><?= htmlspecialchars($imm['adresse']) ?></div>
-                                    <div class="text-slate-400 mt-0.5">
-                                        <?= htmlspecialchars(trim(($imm['code_postal'] ?? '') . ' ' . ($imm['ville'] ?? ''))) ?>
-                                    </div>
+                                <td>
+                                    <?= htmlspecialchars($imm['adresse']) ?>
+                                    <span class="sous"><?= htmlspecialchars(trim(($imm['code_postal'] ?? '') . ' ' . ($imm['ville'] ?? ''))) ?></span>
                                 </td>
 
                                 <!-- Nombre d'étages -->
-                                <td class="py-3.5 px-4 text-center whitespace-nowrap tabular-nums hidden md:table-cell">
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200">
-                                        <?= (int)$imm['nombre_etages'] ?> étage<?= (int)$imm['nombre_etages'] > 1 ? 's' : '' ?>
-                                    </span>
-                                </td>
+                                <td class="mono"><?= (int)$imm['nombre_etages'] ?> étage<?= (int)$imm['nombre_etages'] > 1 ? 's' : '' ?></td>
 
                                 <!-- Nombre de lots -->
-                                <td class="py-3.5 px-4 text-center whitespace-nowrap tabular-nums">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
-                                        <?= (int)$imm['nb_lots_reel'] ?> lot<?= (int)$imm['nb_lots_reel'] > 1 ? 's' : '' ?>
-                                    </span>
-                                </td>
+                                <td class="mono"><?= (int)$imm['nb_lots_reel'] ?> lot<?= (int)$imm['nb_lots_reel'] > 1 ? 's' : '' ?></td>
 
                                 <!-- Actions -->
-                                <td class="py-3.5 px-6 text-right whitespace-nowrap">
-                                    <a href="lots.php?immeuble_id=<?= (int)$imm['id'] ?>" class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 hover:text-sky-800 transition-colors duration-150 ease-out">
-                                        <span>Voir lots</span>
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                                        </svg>
-                                    </a>
+                                <td>
+                                    <a href="lots.php?immeuble_id=<?= (int)$imm['id'] ?>" class="lien-reg">Voir lots <span aria-hidden="true">&rarr;</span></a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </tbody>
-            </table>
-        </div>
-    </div>
+        </table>
+    </section>
 </div>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
