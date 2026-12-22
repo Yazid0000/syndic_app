@@ -30,6 +30,8 @@ if ($filterImmeuble) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    exigerCSRF();
+
     $titre = trim($_POST['titre'] ?? '');
     $montant_raw = trim($_POST['montant'] ?? '');
     $date_depense = trim($_POST['date_depense'] ?? '');
@@ -139,6 +141,7 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Formulaire -->
     <div class="bg-white rounded-lg border border-slate-100 shadow-sm overflow-hidden">
         <form method="POST" action="<?= $formAction ?>" class="p-6 md:p-8 space-y-6" novalidate>
+            <?= champCSRF() ?>
             <!-- Immeuble concerné -->
             <div>
                 <label for="immeuble_id" class="block text-sm font-semibold text-slate-700 mb-1.5">

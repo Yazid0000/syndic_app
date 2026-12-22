@@ -35,6 +35,8 @@ if ($filterCopro) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    exigerCSRF();
+
     $coproprietaire_id_raw = trim($_POST['coproprietaire_id'] ?? '');
     $appel_fonds_id_raw = trim($_POST['appel_fonds_id'] ?? '');
     $montant_raw = trim($_POST['montant'] ?? '');
@@ -188,6 +190,7 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Formulaire -->
     <div class="bg-white rounded-lg border border-slate-100 shadow-sm overflow-hidden">
         <form method="POST" action="<?= $formAction ?>" class="p-6 md:p-8 space-y-6" novalidate>
+            <?= champCSRF() ?>
             <!-- Copropriétaire débiteur -->
             <div>
                 <label for="coproprietaire_id" class="block text-sm font-semibold text-slate-700 mb-1.5">

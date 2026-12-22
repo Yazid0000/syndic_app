@@ -21,6 +21,8 @@ if ($prefiltre && empty($immeuble_id)) {
 $formAction = 'nouvel-appel.php' . ($prefiltre ? '?immeuble_id=' . $prefiltre : '');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    exigerCSRF();
+
     $titre = trim($_POST['titre'] ?? '');
     $montant_total_raw = trim($_POST['montant_total'] ?? '');
     $immeuble_id_raw = trim($_POST['immeuble_id'] ?? '');
@@ -187,6 +189,7 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Formulaire -->
     <div class="bg-white rounded-lg border border-slate-100 shadow-sm overflow-hidden">
         <form method="POST" action="<?= $formAction ?>" class="p-6 md:p-8 space-y-6" novalidate>
+            <?= champCSRF() ?>
             <!-- Immeuble concerné -->
             <div>
                 <label for="immeuble_id" class="block text-sm font-semibold text-slate-700 mb-1.5">

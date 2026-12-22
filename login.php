@@ -22,6 +22,8 @@ if (isset($_GET['deconnexion'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    exigerCSRF();
+
     $email      = trim($_POST['email'] ?? '');
     $motDePasse = (string) ($_POST['mot_de_passe'] ?? '');
 
@@ -149,6 +151,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
 
             <form method="POST" action="login.php" class="mt-6 space-y-5" novalidate>
+                <?= champCSRF() ?>
                 <div>
                     <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">Adresse email</label>
                     <input type="email" name="email" id="email" value="<?= htmlspecialchars($email) ?>" autocomplete="username" autofocus placeholder="prenom.nom@exemple.fr"
