@@ -12,6 +12,8 @@ $ville = '';
 $nombre_etages = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    exigerCSRF();
+
     $nom = trim($_POST['nom'] ?? '');
     $adresse = trim($_POST['adresse'] ?? '');
     $code_postal = trim($_POST['code_postal'] ?? '');
@@ -104,6 +106,7 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Formulaire -->
     <div class="bg-white rounded-lg border border-slate-100 shadow-sm overflow-hidden">
         <form method="POST" action="ajouter-immeuble.php" class="p-6 md:p-8 space-y-6" novalidate>
+            <?= champCSRF() ?>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <!-- Nom de l'immeuble -->
                 <div>

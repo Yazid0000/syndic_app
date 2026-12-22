@@ -33,6 +33,8 @@ if ($filterType !== '' && !isset(typesDocument()[$filterType])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    exigerCSRF();
+
     $action = (string) ($_POST['action'] ?? '');
 
     if ($action === 'ajouter_document') {
@@ -256,6 +258,7 @@ require_once __DIR__ . '/includes/header.php';
         <summary>Publier un document <span aria-hidden="true">▾</span></summary>
 
         <form method="POST" action="documents.php" enctype="multipart/form-data" class="form-publication">
+            <?= champCSRF() ?>
             <input type="hidden" name="action" value="ajouter_document">
 
             <?php if (!empty($erreurs['general'])): ?>
@@ -446,12 +449,14 @@ require_once __DIR__ . '/includes/header.php';
                                         <?php endif; ?>
 
                                         <form method="POST" action="documents.php" class="inline">
+                                            <?= champCSRF() ?>
                                             <input type="hidden" name="action" value="basculer_visibilite">
                                             <input type="hidden" name="document_id" value="<?= (int) $doc['id'] ?>">
                                             <button type="submit" title="Rendre visible ou masquer le document" class="btn-discret">Visibilité</button>
                                         </form>
 
                                         <form method="POST" action="documents.php" class="inline" data-confirm-titre="Supprimer ce document" data-confirm-action="Supprimer" data-confirm="Le document et son fichier seront définitivement supprimés : cette action est irréversible.">
+                                            <?= champCSRF() ?>
                                             <input type="hidden" name="action" value="supprimer_document">
                                             <input type="hidden" name="document_id" value="<?= (int) $doc['id'] ?>">
                                             <button type="submit" class="btn-danger">Supprimer</button>

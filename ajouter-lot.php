@@ -27,6 +27,8 @@ if ($filterImmeuble) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    exigerCSRF();
+
     $numero = trim($_POST['numero'] ?? '');
     $type = trim($_POST['type'] ?? 'appartement');
     $tantiemes_raw = trim($_POST['tantiemes'] ?? '');
@@ -167,6 +169,7 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Formulaire -->
     <div class="bg-white rounded-lg border border-slate-100 shadow-sm overflow-hidden">
         <form method="POST" action="<?= $formAction ?>" class="p-6 md:p-8 space-y-6" novalidate>
+            <?= champCSRF() ?>
             <!-- Immeuble rattaché -->
             <div>
                 <label for="immeuble_id" class="block text-sm font-semibold text-slate-700 mb-1.5">

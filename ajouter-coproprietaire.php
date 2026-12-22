@@ -12,6 +12,8 @@ $telephone = '';
 $adresse = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    exigerCSRF();
+
     $nom = trim($_POST['nom'] ?? '');
     $prenom = trim($_POST['prenom'] ?? '');
     $email = trim($_POST['email'] ?? '');
@@ -114,6 +116,7 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Formulaire -->
     <div class="bg-white rounded-lg border border-slate-100 shadow-sm overflow-hidden">
         <form method="POST" action="ajouter-coproprietaire.php" class="p-6 md:p-8 space-y-6" novalidate>
+            <?= champCSRF() ?>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <!-- Nom -->
                 <div>

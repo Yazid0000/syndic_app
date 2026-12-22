@@ -30,6 +30,8 @@ unset($_SESSION['flash_success']);
 
 // Action rapide de mise à jour du statut (ex: marquer comme payé)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'changer_statut') {
+    exigerCSRF();
+
     $appelId = isset($_POST['appel_id']) && ctype_digit($_POST['appel_id']) ? (int)$_POST['appel_id'] : 0;
     $nouveauStatut = trim($_POST['statut'] ?? '');
     $statutsValides = ['en_attente', 'paye', 'en_retard', 'annule'];
@@ -298,6 +300,7 @@ require_once __DIR__ . '/includes/header.php';
                                      page qui reste modifiable sur place. -->
                                 <td>
                                     <form method="POST" action="appels-fonds.php<?= $filterImmeuble ? '?immeuble_id=' . $filterImmeuble : '' ?>" class="inline-block">
+                                        <?= champCSRF() ?>
                                         <input type="hidden" name="action" value="changer_statut">
                                         <input type="hidden" name="appel_id" value="<?= (int)$appel['id'] ?>">
                                         <select 

@@ -29,6 +29,8 @@ if ($filterStatut !== '' && !isset(statutsReclamation()[$filterStatut])) {
  * immédiatement visibles par le copropriétaire dans son espace.
  */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'traiter') {
+    exigerCSRF();
+
     $reclamationId = (int) ($_POST['reclamation_id'] ?? 0);
     $statut        = (string) ($_POST['statut'] ?? '');
     $reponse       = trim((string) ($_POST['reponse'] ?? ''));
@@ -272,6 +274,7 @@ require_once __DIR__ . '/includes/header.php';
                                             <?= $reclamation['reponse'] !== null || $reclamation['statut'] !== 'nouvelle' ? 'Modifier le traitement' : 'Traiter' ?>
                                         </summary>
                                         <form method="POST" action="<?= htmlspecialchars($urlCourante) ?>" class="form-traitement">
+                                            <?= champCSRF() ?>
                                             <input type="hidden" name="action" value="traiter">
                                             <input type="hidden" name="reclamation_id" value="<?= (int) $reclamation['id'] ?>">
 
